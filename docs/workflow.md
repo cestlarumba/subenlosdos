@@ -1,0 +1,33 @@
+# Way of working
+
+How changes go from idea to production. Applies to humans and Claude alike.
+
+## The loop
+1. **Issue first.** Every piece of work starts as a GitHub issue: what and why, acceptance criteria as a checklist. No issue, no branch.
+2. **Branch per issue** from up-to-date `main`: `feat/<n>-short-name`, `fix/<n>-…`, `chore/<n>-…`, `docs/<n>-…` (`<n>` = issue number).
+3. **Small commits**, conventional messages (`feat: …`, `fix: …`, `chore: …`, `docs: …`).
+4. **Before opening a PR:** format, lint, typecheck and tests pass locally. UI changes checked on a phone-sized viewport.
+5. **Pull request** into `main`, body says `Closes #<n>`. Cloudflare Pages posts a **preview URL** — test it on your phone.
+6. **Review:** `/code-review` on the PR; fix what's real.
+7. **Merge** (squash) → `main` deploys to `subenlosdos.com` automatically. Branch deleted.
+
+`main` is always deployable. Nobody commits to it directly.
+
+## Issues
+- **Labels:** `feature`, `infra`, `bug`, `chore`, `later` (parked ideas).
+- **Milestone:** `v1` = what we need to start logging real matches. Everything else is `later`.
+- Keep issues small enough for one PR. Split if acceptance criteria get long.
+
+## Database changes
+- Only via migration files in `supabase/migrations/`, in the same PR as the code that needs them.
+- Every new table gets RLS policies in the same migration (read: signed-in; write: admin).
+- Regenerate TypeScript types after each migration.
+- Applying migrations to the production project (`supabase db push`) is a deliberate step, done right before merging.
+
+## Decisions
+Any non-obvious choice (new dependency, new service, schema shape, trade-off) gets an entry in `docs/decisions.md` in the same PR.
+
+## Working with Claude
+- Claude follows this loop. It may create branches, commit and run checks freely; it asks before pushing, opening PRs, creating issues, applying migrations or deploying.
+- Repeated procedures become skills (`.claude/skills/`) only after they've been done twice by hand.
+- Context lives in files, not chat: `CLAUDE.md` (rules), `brief.md` (design/voice), `docs/decisions.md` (why), this file (how).

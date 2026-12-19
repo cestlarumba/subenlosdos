@@ -5,6 +5,7 @@ Mobile-first PWA: same codebase serves the website and the installable app.
 
 - Design, voice, copy: **`brief.md`** (read before any UI work). Logo: `logo.webp` — pull colour tokens from it.
 - Why things are the way they are: **`docs/decisions.md`**. Add an entry for every non-obvious decision.
+- How work flows (issues → branch → PR → preview → merge): **`docs/workflow.md`**. Follow it.
 
 ## Stack
 | Layer | Choice |
@@ -33,4 +34,4 @@ Mobile-first PWA: same codebase serves the website and the installable app.
 _To be filled in when the app is scaffolded._
 
 ## Backlog / status
-Tracked in GitHub Issues. Parked for later: El Sorteo randomizer extras (sides, serve, golden point, 1-0 head start, beers), push notifications, offline score entry.
+Tracked in GitHub Issues (milestone `v1`, label `later` for parked ideas). Parked for later: El Sorteo randomizer extras (sides, serve, golden point, 1-0 head start, beers), push notifications, offline score entry.
