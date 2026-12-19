@@ -7,9 +7,9 @@ How changes go from idea to production. Applies to humans and Claude alike.
 2. **Branch per issue** from up-to-date `main`: `feat/<n>-short-name`, `fix/<n>-…`, `chore/<n>-…`, `docs/<n>-…` (`<n>` = issue number).
 3. **Small commits**, conventional messages (`feat: …`, `fix: …`, `chore: …`, `docs: …`). The **PR title** must be conventional too: it becomes the squashed commit on `main` and drives the version (`feat` → minor, `fix` → patch, `!`/`BREAKING CHANGE` → major, others → no release). CI enforces it.
 4. **Before opening a PR:** format, lint, typecheck and tests pass locally (CI re-checks and blocks the merge if not). UI changes checked on a phone-sized viewport.
-5. **Pull request** into `main`, body says `Closes #<n>`. Cloudflare Pages posts a **preview URL** — test it on your phone.
+5. **Pull request** into `main`, body says `Closes #<n>`. The pipeline migrates the staging DB and deploys a **preview URL** (posted on the PR) — test it on your phone. Breaking changes are marked in the title (`feat!: …`), since the squash body is blank.
 6. **Review:** `/code-review` on the PR; fix what's real.
-7. **Merge** (squash) → `main` deploys to `subenlosdos.com` automatically, and semantic-release publishes a version + GitHub Release (the changelog). Branch deleted.
+7. **Merge** (squash; the commit is the PR title, body blank) → the GitHub Actions pipeline runs: semantic-release (version + GitHub Release = changelog) → production migrations → build with the version → deploy to `subenlosdos.com`. Branch deleted.
 
 `main` is always deployable. Nobody commits to it directly.
 
@@ -29,8 +29,8 @@ How changes go from idea to production. Applies to humans and Claude alike.
 - Every new table gets RLS policies in the same migration (read: signed-in; write: admin).
 - Regenerate TypeScript types after each migration.
 - Two Supabase projects: **staging** (local dev + every PR preview) and **production** (`main` only).
-- Migrations go to **staging** while the PR is open, and to **production only after the PR is merged**. Never push an unmerged migration to production.
-- Migrations are additive where possible (add columns/tables first, remove old ones in a later PR), so `main` code never breaks against the schema.
+- The pipeline applies migrations: to **staging** on every PR push, to **production** on merge — always **before** the new code is deployed. Never push an unmerged migration to production; never push migrations by hand.
+- Migrations are additive (add columns/tables first, remove old ones in a later PR): new code never runs on an old schema (pipeline order), and old code keeps working on a new schema (rollback).
 
 ## Decisions
 Any non-obvious choice (new dependency, new service, schema shape, trade-off) gets an entry in `docs/decisions.md` in the same PR.

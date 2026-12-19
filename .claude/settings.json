@@ -12,7 +12,18 @@
       "Bash(npx wrangler *)",
       "Bash(wrangler *)",
       "Bash(npx supabase db push*)",
-      "Bash(supabase db push*)"
+      "Bash(supabase db push*)",
+      "Bash(git * push*)",
+      "Bash(gh api *)",
+      "Bash(gh release *)",
+      "Bash(npx supabase db reset*)",
+      "Bash(supabase db reset*)",
+      "Bash(npx supabase migration up*)",
+      "Bash(supabase migration up*)",
+      "Bash(npx supabase migration repair*)",
+      "Bash(supabase migration repair*)",
+      "Bash(npx supabase link*)",
+      "Bash(supabase link*)"
     ]
   },
   "hooks": {

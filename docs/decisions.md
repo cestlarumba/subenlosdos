@@ -64,3 +64,13 @@ Newest at the bottom. Format: context → decision → why → alternatives reje
 - **Why:** Every merge deploys, so one merge = one deploy = one version. Version numbers are easier to reference for rollback than SHAs. Squash merge makes the PR title the commit on `main`, so that's the single place to enforce types.
 - **App shows the commit SHA** (not the version), because Cloudflare Pages builds before semantic-release tags. Each GitHub Release lists its commit. Revisit (deploy from GitHub Actions: release → build with version → deploy) if this gets annoying.
 - **Rejected:** *release-please* — versions are cut later than deploys, so live code would be unversioned. *Committed CHANGELOG.md* — the release bot would need to bypass `main` protection. *git-flow (develop → main)* — extra long-lived branch; PR previews + staging DB already cover pre-release testing.
+
+## 2026-12-19 — Deploy from GitHub Actions (supersedes Pages git integration and "app shows SHA")
+- **Context:** With Cloudflare's git integration, Pages deploys `main` immediately while production migrations were a separate step → new code could run against the old schema. Also the build ran before semantic-release tagged, so the app couldn't show its version.
+- **Decision:** Cloudflare Pages project in direct-upload mode; one GitHub Actions pipeline deploys:
+  - PR: apply migrations to staging → build → `wrangler pages deploy` preview → comment URL on the PR.
+  - `main`: semantic-release → apply migrations to production → build with the version → deploy production.
+  The app shows the version (e.g. `v1.4.0`).
+- **Secrets:** Cloudflare API token + account id, Supabase access token, DB passwords / project refs per env, stored as GitHub Actions secrets (managed by Terraform).
+- **Squash merge:** repo set to commit title = PR title, message = blank (so single-commit PRs and stray `BREAKING CHANGE:` in branch commits can't skew versions). Breaking changes use `!` in the PR title.
+- **Rejected:** *Pages git integration + manual prod migration* — ordering race. *Migration-first PRs by discipline* — error-prone.
