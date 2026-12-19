@@ -8,3 +8,13 @@ dist/
 .claude/settings.local.json
 supabase/.temp/
 .wrangler/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+CLAUDE.local.md

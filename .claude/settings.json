@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(git push*)",
+      "Bash(git * push*)",
+      "Bash(gh pr create*)",
+      "Bash(gh pr merge*)",
+      "Bash(gh issue create*)",
+      "Bash(gh api *)",
+      "Bash(gh release *)",
+      "Bash(gh secret *)",
+      "Bash(gh workflow run*)",
+      "Bash(*terraform*apply*)",
+      "Bash(*terraform*destroy*)",
+      "Bash(*terraform*import*)",
+      "Bash(*terraform*state *)",
+      "Bash(*wrangler*)",
+      "Bash(*supabase*db push*)",
+      "Bash(*supabase*db reset*)",
+      "Bash(*supabase*migration up*)",
+      "Bash(*supabase*migration repair*)",
+      "Bash(*supabase*link*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
