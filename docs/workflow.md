@@ -5,13 +5,19 @@ How changes go from idea to production. Applies to humans and Claude alike.
 ## The loop
 1. **Issue first.** Every piece of work starts as a GitHub issue: what and why, acceptance criteria as a checklist. No issue, no branch.
 2. **Branch per issue** from up-to-date `main`: `feat/<n>-short-name`, `fix/<n>-…`, `chore/<n>-…`, `docs/<n>-…` (`<n>` = issue number).
-3. **Small commits**, conventional messages (`feat: …`, `fix: …`, `chore: …`, `docs: …`).
+3. **Small commits**, conventional messages (`feat: …`, `fix: …`, `chore: …`, `docs: …`). The **PR title** must be conventional too: it becomes the squashed commit on `main` and drives the version (`feat` → minor, `fix` → patch, `!`/`BREAKING CHANGE` → major, others → no release). CI enforces it.
 4. **Before opening a PR:** format, lint, typecheck and tests pass locally (CI re-checks and blocks the merge if not). UI changes checked on a phone-sized viewport.
 5. **Pull request** into `main`, body says `Closes #<n>`. Cloudflare Pages posts a **preview URL** — test it on your phone.
 6. **Review:** `/code-review` on the PR; fix what's real.
-7. **Merge** (squash) → `main` deploys to `subenlosdos.com` automatically. Branch deleted.
+7. **Merge** (squash) → `main` deploys to `subenlosdos.com` automatically, and semantic-release publishes a version + GitHub Release (the changelog). Branch deleted.
 
 `main` is always deployable. Nobody commits to it directly.
+
+## Rollback
+1. Find the last good version in GitHub Releases (e.g. `v1.3.0`) and note its commit.
+2. Cloudflare dashboard → Pages → project → Deployments → that commit's deployment → **Rollback**. Instant.
+3. Fix forward with a normal PR (`fix: …`); merging it deploys and releases a new version.
+- App rollback does **not** roll back the database. That's why migrations must be additive: older app code keeps working with a newer schema.
 
 ## Issues
 - **Labels:** `feature`, `infra`, `bug`, `chore`, `later` (parked ideas).

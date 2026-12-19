@@ -58,3 +58,9 @@ Newest at the bottom. Format: context → decision → why → alternatives reje
 - **Context:** Supabase's built-in SMTP only delivers to the project's team members (and is heavily rate-limited), so OTP for friends would need a custom SMTP provider (e.g. Resend) plus DNS records.
 - **Decision:** v1 ships Google login only. First task of the auth issue: verify Google login works inside the installed iOS PWA. If it doesn't, add email OTP + Resend (v2 issue).
 - **Why:** Everyone has a Google account (works with non-Gmail addresses too). One fewer service until there's evidence it's needed.
+
+## 2026-12-19 — Releases: semantic-release on every merge, GitHub Releases as changelog
+- **Decision:** PR titles must follow conventional commits (CI check, required to merge). On every merge to `main`, semantic-release creates a version tag + GitHub Release with generated notes (`feat` → minor, `fix` → patch, breaking → major; `chore`/`docs` → no release). No committed `CHANGELOG.md`.
+- **Why:** Every merge deploys, so one merge = one deploy = one version. Version numbers are easier to reference for rollback than SHAs. Squash merge makes the PR title the commit on `main`, so that's the single place to enforce types.
+- **App shows the commit SHA** (not the version), because Cloudflare Pages builds before semantic-release tags. Each GitHub Release lists its commit. Revisit (deploy from GitHub Actions: release → build with version → deploy) if this gets annoying.
+- **Rejected:** *release-please* — versions are cut later than deploys, so live code would be unversioned. *Committed CHANGELOG.md* — the release bot would need to bypass `main` protection. *git-flow (develop → main)* — extra long-lived branch; PR previews + staging DB already cover pre-release testing.
