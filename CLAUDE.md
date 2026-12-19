@@ -13,7 +13,7 @@ Mobile-first PWA: same codebase serves the website and the installable app.
 | Frontend | Vite + React + TypeScript (strict), `vite-plugin-pwa` |
 | Hosting | Cloudflare Pages (preview deploy per PR, `main` → production) |
 | DB / Auth | Supabase (Postgres + RLS + Auth): `staging` project (local + PR previews) and `production` project (`main`) |
-| Auth methods | Google OAuth (primary) + email OTP code (fallback). No magic links. |
+| Auth methods | Google OAuth only (v1). Email OTP is v2, only if Google fails in the iOS PWA. No magic links. |
 | Infra as code | Terraform in `infra/` (Cloudflare, Supabase, GitHub providers); state in Cloudflare R2 |
 | Keep-alive | Cloudflare Cron Worker pinging Supabase every few days (free tier pauses after 7 idle days) |
 

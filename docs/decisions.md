@@ -52,3 +52,9 @@ Newest at the bottom. Format: context → decision → why → alternatives reje
 - **Why:** With one project, PR previews read/write real data and a migration pushed before merge stays in production even if the PR is abandoned. The free tier allows two projects.
 - **Cost:** Keep-alive must ping both (each pauses after 7 idle days). Staging auth needs its own Google redirect URI.
 - **Rejected:** *Supabase branching* — paid. *Single project, accept risk* — cheap but the first bad migration breaks the live app.
+
+## 2026-12-19 — Auth v1: Google only; email OTP deferred to v2
+- **Supersedes** the "Google + email OTP" entry above.
+- **Context:** Supabase's built-in SMTP only delivers to the project's team members (and is heavily rate-limited), so OTP for friends would need a custom SMTP provider (e.g. Resend) plus DNS records.
+- **Decision:** v1 ships Google login only. First task of the auth issue: verify Google login works inside the installed iOS PWA. If it doesn't, add email OTP + Resend (v2 issue).
+- **Why:** Everyone has a Google account (works with non-Gmail addresses too). One fewer service until there's evidence it's needed.
