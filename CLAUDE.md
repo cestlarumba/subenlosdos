@@ -1,0 +1,36 @@
+# Suben los dos
+
+Private, invite-only padel tracker for 4 friends. Live at `subenlosdos.com`.
+Mobile-first PWA: same codebase serves the website and the installable app.
+
+- Design, voice, copy: **`brief.md`** (read before any UI work). Logo: `logo.webp` — pull colour tokens from it.
+- Why things are the way they are: **`docs/decisions.md`**. Add an entry for every non-obvious decision.
+
+## Stack
+| Layer | Choice |
+|---|---|
+| Frontend | Vite + React + TypeScript (strict), `vite-plugin-pwa` |
+| Hosting | Cloudflare Pages (preview deploy per PR, `main` → production) |
+| DB / Auth | Supabase (Postgres + RLS + Auth) |
+| Auth methods | Google OAuth (primary) + email OTP code (fallback). No magic links. |
+| Keep-alive | Cloudflare Cron Worker pinging Supabase every few days (free tier pauses after 7 idle days) |
+
+## Rules
+- **All UI copy is Spanish.** Code, comments, commits, docs in English.
+- **Mobile-first, one-handed.** Design for a phone at the court; desktop is a bonus.
+- **PWA constraints:** no reliance on the browser back button (installed iOS app has none) — every screen has in-app navigation; respect safe-area insets; cache only the app shell, always fetch data live; show an "update available" prompt rather than silently serving stale builds.
+- **Permissions:** everyone signed in can read; only the admin (`profiles.role = 'admin'`) can insert/update/delete. Enforced by RLS, never only in the UI.
+- **Schema changes only via migrations** in `supabase/migrations/` (committed). Never edit schema in the dashboard. Regenerate TS types after each migration.
+- No signups: users are invited from the Supabase dashboard.
+
+## Domain model (initial)
+- `profiles` (user_id, display name, role)
+- `players` (id, name, avatar, user_id)
+- `matches` (id, played_at, team_a [2 players], team_b [2 players], winner, modifiers, notes)
+- `sets` (match_id, set_no, games_a, games_b, optional tie-break)
+
+## Commands
+_To be filled in when the app is scaffolded._
+
+## Backlog / status
+Tracked in GitHub Issues. Parked for later: El Sorteo randomizer extras (sides, serve, golden point, 1-0 head start, beers), push notifications, offline score entry.
