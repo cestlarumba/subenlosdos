@@ -13,7 +13,10 @@ esac
 case "$file" in
   *.ts|*.tsx|*.js|*.jsx)
     if [ -x "$bin/eslint" ]; then
-      out=$("$bin/eslint" --fix "$file" 2>&1) || { echo "$out" >&2; exit 2; }
+      out=$("$bin/eslint" --fix "$file" 2>&1); code=$?
+      # 1 = real lint errors → block so Claude fixes them. Anything else (missing config, crash) → warn only.
+      if [ $code -eq 1 ]; then echo "$out" >&2; exit 2
+      elif [ $code -ne 0 ]; then echo "eslint skipped (exit $code): $out" >&2; fi
     fi ;;
 esac
 exit 0

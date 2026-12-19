@@ -12,7 +12,7 @@ Mobile-first PWA: same codebase serves the website and the installable app.
 |---|---|
 | Frontend | Vite + React + TypeScript (strict), `vite-plugin-pwa` |
 | Hosting | Cloudflare Pages (preview deploy per PR, `main` → production) |
-| DB / Auth | Supabase (Postgres + RLS + Auth) |
+| DB / Auth | Supabase (Postgres + RLS + Auth): `staging` project (local + PR previews) and `production` project (`main`) |
 | Auth methods | Google OAuth (primary) + email OTP code (fallback). No magic links. |
 | Infra as code | Terraform in `infra/` (Cloudflare, Supabase, GitHub providers); state in Cloudflare R2 |
 | Keep-alive | Cloudflare Cron Worker pinging Supabase every few days (free tier pauses after 7 idle days) |
@@ -22,7 +22,7 @@ Mobile-first PWA: same codebase serves the website and the installable app.
 - **Mobile-first, one-handed.** Design for a phone at the court; desktop is a bonus.
 - **PWA constraints:** no reliance on the browser back button (installed iOS app has none) — every screen has in-app navigation; respect safe-area insets; cache only the app shell, always fetch data live; show an "update available" prompt rather than silently serving stale builds.
 - **Permissions:** everyone signed in can read; only the admin (`profiles.role = 'admin'`) can insert/update/delete. Enforced by RLS, never only in the UI.
-- **Schema changes only via migrations** in `supabase/migrations/` (committed). Never edit schema in the dashboard. Regenerate TS types after each migration.
+- **Schema changes only via migrations** in `supabase/migrations/` (committed). Never edit schema in the dashboard. Regenerate TS types after each migration. Push to staging during the PR; to production only after merge.
 - No signups: users are invited from the Supabase dashboard.
 - **Infra changes only via Terraform** in `infra/` (never click-ops in dashboards, except the documented manual steps). `terraform apply` is always a deliberate, confirmed step.
 - `.claude/settings.json` is shared: only project-wide rules go there. Personal preferences go in `.claude/settings.local.json` / `CLAUDE.local.md` (gitignored).

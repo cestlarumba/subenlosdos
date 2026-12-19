@@ -2,8 +2,17 @@
   "permissions": {
     "ask": [
       "Bash(git push*)",
+      "Bash(gh pr create*)",
+      "Bash(gh pr merge*)",
+      "Bash(gh issue create*)",
+      "Bash(terraform apply*)",
+      "Bash(terraform destroy*)",
+      "Bash(terraform import*)",
+      "Bash(terraform state *)",
       "Bash(npx wrangler *)",
-      "Bash(npx supabase db push*)"
+      "Bash(wrangler *)",
+      "Bash(npx supabase db push*)",
+      "Bash(supabase db push*)"
     ]
   },
   "hooks": {

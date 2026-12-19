@@ -46,3 +46,9 @@ Newest at the bottom. Format: context → decision → why → alternatives reje
 - **Decision:** Use the `gh` CLI for issues/PRs. Pushing stays on SSH.
 - **Why:** Claude Code's review/ship workflows use `gh`; one browser login, no PAT to manage; `gh auth token` can feed Terraform's GitHub provider.
 - **Rejected:** *GitHub MCP server* — needs PAT/OAuth config and adds many tools to context for no gain here.
+
+## 2026-12-19 — Two Supabase projects: staging + production
+- **Decision:** A second free Supabase project (`staging`) used by local dev and every Cloudflare Pages preview; `production` used only by `main`. Both managed by the same Terraform. Migrations hit production only after merge.
+- **Why:** With one project, PR previews read/write real data and a migration pushed before merge stays in production even if the PR is abandoned. The free tier allows two projects.
+- **Cost:** Keep-alive must ping both (each pauses after 7 idle days). Staging auth needs its own Google redirect URI.
+- **Rejected:** *Supabase branching* — paid. *Single project, accept risk* — cheap but the first bad migration breaks the live app.

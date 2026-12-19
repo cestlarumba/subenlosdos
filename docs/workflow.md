@@ -22,7 +22,9 @@ How changes go from idea to production. Applies to humans and Claude alike.
 - Only via migration files in `supabase/migrations/`, in the same PR as the code that needs them.
 - Every new table gets RLS policies in the same migration (read: signed-in; write: admin).
 - Regenerate TypeScript types after each migration.
-- Applying migrations to the production project (`supabase db push`) is a deliberate step, done right before merging.
+- Two Supabase projects: **staging** (local dev + every PR preview) and **production** (`main` only).
+- Migrations go to **staging** while the PR is open, and to **production only after the PR is merged**. Never push an unmerged migration to production.
+- Migrations are additive where possible (add columns/tables first, remove old ones in a later PR), so `main` code never breaks against the schema.
 
 ## Decisions
 Any non-obvious choice (new dependency, new service, schema shape, trade-off) gets an entry in `docs/decisions.md` in the same PR.
