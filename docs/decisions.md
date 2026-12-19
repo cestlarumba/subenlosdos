@@ -30,3 +30,19 @@ Newest at the bottom. Format: context → decision → why → alternatives reje
 ## 2026-12-19 — Scope of v1
 - Set-score logging, match history, multiple stats (W/L, set/game differential, partner chemistry, streaks, superlatives).
 - **Deferred:** push notifications (work on Android and iOS 16.4+ installed PWAs, not needed yet), El Sorteo randomizer extras, offline entry.
+
+## 2026-12-19 — Infrastructure as code: Terraform, state in Cloudflare R2
+- **Decision:** All infra config lives in `infra/` as Terraform: Cloudflare (Pages project, custom domain, DNS, keep-alive Worker + cron), Supabase (project, auth settings), GitHub (labels, milestone, branch protection). State stored in a private Cloudflare R2 bucket via the S3 backend.
+- **Why:** Reproducible, reviewable in PRs, reusable for future projects. R2 is free (10 GB) and keeps everything in the Cloudflare account — no extra account.
+- **Out of Terraform on purpose:**
+  - Database schema + RLS → Supabase migrations (`supabase/migrations/`), versioned with app code.
+  - Google OAuth client → created manually in Google Cloud Console (not supported by the Google provider); client ID/secret passed to Terraform as variables.
+  - Account creation, the R2 state bucket itself (bootstrap), inviting users → manual, one-off.
+- **Secrets:** never committed. `infra/terraform.tfvars` (gitignored) or env vars; documented in `infra/terraform.tfvars.example`. State contains secrets → bucket stays private.
+- **Rejected:** *HCP Terraform* — extra account, free-tier terms subject to change. *Dashboard click-ops* — not reproducible.
+- **Run:** locally for now; GitHub Actions (plan on PR, apply on merge) possibly later.
+
+## 2026-12-19 — GitHub tooling: `gh` CLI over GitHub MCP
+- **Decision:** Use the `gh` CLI for issues/PRs. Pushing stays on SSH.
+- **Why:** Claude Code's review/ship workflows use `gh`; one browser login, no PAT to manage; `gh auth token` can feed Terraform's GitHub provider.
+- **Rejected:** *GitHub MCP server* — needs PAT/OAuth config and adds many tools to context for no gain here.

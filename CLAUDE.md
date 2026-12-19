@@ -14,6 +14,7 @@ Mobile-first PWA: same codebase serves the website and the installable app.
 | Hosting | Cloudflare Pages (preview deploy per PR, `main` → production) |
 | DB / Auth | Supabase (Postgres + RLS + Auth) |
 | Auth methods | Google OAuth (primary) + email OTP code (fallback). No magic links. |
+| Infra as code | Terraform in `infra/` (Cloudflare, Supabase, GitHub providers); state in Cloudflare R2 |
 | Keep-alive | Cloudflare Cron Worker pinging Supabase every few days (free tier pauses after 7 idle days) |
 
 ## Rules
@@ -23,6 +24,8 @@ Mobile-first PWA: same codebase serves the website and the installable app.
 - **Permissions:** everyone signed in can read; only the admin (`profiles.role = 'admin'`) can insert/update/delete. Enforced by RLS, never only in the UI.
 - **Schema changes only via migrations** in `supabase/migrations/` (committed). Never edit schema in the dashboard. Regenerate TS types after each migration.
 - No signups: users are invited from the Supabase dashboard.
+- **Infra changes only via Terraform** in `infra/` (never click-ops in dashboards, except the documented manual steps). `terraform apply` is always a deliberate, confirmed step.
+- GitHub: use the `gh` CLI. Git transport is SSH.
 
 ## Domain model (initial)
 - `profiles` (user_id, display name, role)
