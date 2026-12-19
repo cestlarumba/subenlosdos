@@ -80,3 +80,18 @@ Newest at the bottom. Format: context → decision → why → alternatives reje
 - **Build stamp `vX.Y.Z+<sha>`:** no-release merges (`chore`, `docs`, …) still deploy; the SHA distinguishes them.
 - **Serialized:** production workflow uses a single concurrency group with `cancel-in-progress: false`; staging/preview runs use a group per PR.
 - **Disposable staging:** each PR run resets staging and re-applies `main` + PR migrations + seed, avoiding migration-history conflicts between concurrent or abandoned PRs. Staging data is never valuable.
+
+## 2026-12-20 — Semantic release set up ahead of the app (#19)
+- Standalone `Release` workflow on push to `main` + `PR title` check; config in `.releaserc.json` (conventionalcommits preset; commit-analyzer, release-notes-generator, github).
+- semantic-release 26 requires **Node ≥ 26.13** (npm 12); the workflow uses Node 26.
+- Interim: once the deploy pipeline exists (#2) the release step moves into it and becomes "publish last".
+- `npm audit` flags moderate/high advisories in semantic-release's transitive deps (bundled npm plugin: `tar`, `glob`). Accepted: they run only in our release job, on our own repo content; `audit fix --force` would downgrade semantic-release. Dependabot picks up upstream fixes.
+
+## 2026-12-20 — Supply-chain hardening: pin everything by hash
+- **Context:** Tags are mutable (e.g. the 2025 `tj-actions/changed-files` compromise retagged versions to malicious commits); npm worms spread through unpinned transitive deps and install scripts.
+- **Decision:**
+  - GitHub Actions pinned to **full commit SHA** with the version as a comment (`uses: owner/action@<sha> # vX.Y.Z`).
+  - npm: exact versions (`--save-exact`), committed `package-lock.json` (integrity hashes), CI installs with **`npm ci --ignore-scripts`** and runs local binaries (no `npx` downloads).
+  - `actions/checkout` with `persist-credentials: false`; workflows declare minimal `permissions`.
+  - **Dependabot** (actions + npm), weekly, grouped, with a **7-day cooldown** so only releases that have been public a while are proposed.
+- **Trade-off:** less readable than `@v6`, update PRs to review. Worth it for repos holding deploy secrets.

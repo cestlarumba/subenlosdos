@@ -27,6 +27,7 @@ Mobile-first PWA: same codebase serves the website and the installable app.
 - No signups: users are invited from the Supabase dashboard.
 - **Infra changes only via Terraform** in `infra/` (never click-ops in dashboards, except the documented manual steps). `terraform apply` is always a deliberate, confirmed step.
 - `.claude/settings.json` is shared: only project-wide rules go there. Personal preferences go in `.claude/settings.local.json` / `CLAUDE.local.md` (gitignored).
+- **Supply chain:** pin GitHub Actions to full commit SHAs (`@<sha> # vX.Y.Z`), npm deps exact + lockfile, CI uses `npm ci --ignore-scripts` and local binaries, never `npx <remote pkg>` in CI. Updates come via Dependabot (7-day cooldown).
 - GitHub: use the `gh` CLI. Git transport is SSH.
 
 ## Domain model (initial)
