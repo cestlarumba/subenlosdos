@@ -28,6 +28,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
+          check-latest: true # runner cache may hold an older 26.x; semantic-release needs >=26.13
           cache: npm
       # Lockfile-exact install; no package install scripts may run.
       - run: npm ci --ignore-scripts
