@@ -1,0 +1,28 @@
+# Keeps SHA-pinned actions and locked npm packages up to date.
+# Cooldown: only propose releases that have been public for a while,
+# so compromised versions are usually caught and yanked before we see them.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+    groups:
+      npm:
+        patterns: ["*"]

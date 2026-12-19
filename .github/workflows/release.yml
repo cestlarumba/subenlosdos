@@ -1,0 +1,38 @@
+name: Release
+
+# Interim standalone release. #2 folds this into the deploy pipeline
+# (version dry run → migrate → build → deploy → publish).
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write # tags + releases
+  issues: write # "released in vX.Y.Z" comments
+  pull-requests: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # semantic-release needs full history and tags
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          check-latest: true # runner cache may hold an older 26.x; semantic-release needs >=26.13
+          cache: npm
+      # Lockfile-exact install; no package install scripts may run.
+      - run: npm ci --ignore-scripts
+      - name: semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./node_modules/.bin/semantic-release
