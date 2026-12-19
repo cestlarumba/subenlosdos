@@ -74,3 +74,9 @@ Newest at the bottom. Format: context → decision → why → alternatives reje
 - **Secrets:** Cloudflare API token + account id, Supabase access token, DB passwords / project refs per env, stored as GitHub Actions secrets (managed by Terraform).
 - **Squash merge:** repo set to commit title = PR title, message = blank (so single-commit PRs and stray `BREAKING CHANGE:` in branch commits can't skew versions). Breaking changes use `!` in the PR title.
 - **Rejected:** *Pages git integration + manual prod migration* — ordering race. *Migration-first PRs by discipline* — error-prone.
+
+## 2026-12-20 — Pipeline details (refines "Deploy from GitHub Actions")
+- **Release last:** `main` pipeline = compute next version (semantic-release dry run) → prod migrations → build → deploy → publish tag + GitHub Release. A failed migration/deploy leaves no Release, so every Release was live.
+- **Build stamp `vX.Y.Z+<sha>`:** no-release merges (`chore`, `docs`, …) still deploy; the SHA distinguishes them.
+- **Serialized:** production workflow uses a single concurrency group with `cancel-in-progress: false`; staging/preview runs use a group per PR.
+- **Disposable staging:** each PR run resets staging and re-applies `main` + PR migrations + seed, avoiding migration-history conflicts between concurrent or abandoned PRs. Staging data is never valuable.

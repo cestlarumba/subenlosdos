@@ -9,12 +9,12 @@ How changes go from idea to production. Applies to humans and Claude alike.
 4. **Before opening a PR:** format, lint, typecheck and tests pass locally (CI re-checks and blocks the merge if not). UI changes checked on a phone-sized viewport.
 5. **Pull request** into `main`, body says `Closes #<n>`. The pipeline migrates the staging DB and deploys a **preview URL** (posted on the PR) — test it on your phone. Breaking changes are marked in the title (`feat!: …`), since the squash body is blank.
 6. **Review:** `/code-review` on the PR; fix what's real.
-7. **Merge** (squash; the commit is the PR title, body blank) → the GitHub Actions pipeline runs: semantic-release (version + GitHub Release = changelog) → production migrations → build with the version → deploy to `subenlosdos.com`. Branch deleted.
+7. **Merge** (squash; the commit is the PR title, body blank) → the GitHub Actions pipeline runs, one at a time (production runs are queued, never parallel): compute next version → production migrations → build stamped `vX.Y.Z+<sha>` → deploy to `subenlosdos.com` → **only then** publish the tag + GitHub Release (the changelog). `chore`/`docs` merges deploy but publish no release; the `+<sha>` tells those builds apart. Branch deleted.
 
 `main` is always deployable. Nobody commits to it directly.
 
 ## Rollback
-1. Find the last good version in GitHub Releases (e.g. `v1.3.0`) and note its commit.
+1. Find the last good version in GitHub Releases (e.g. `v1.3.0`; every Release was actually deployed) and note its commit. The app footer shows what's live (`vX.Y.Z+<sha>`).
 2. Cloudflare dashboard → Pages → project → Deployments → that commit's deployment → **Rollback**. Instant.
 3. Fix forward with a normal PR (`fix: …`); merging it deploys and releases a new version.
 - App rollback does **not** roll back the database. That's why migrations must be additive: older app code keeps working with a newer schema.
@@ -29,7 +29,8 @@ How changes go from idea to production. Applies to humans and Claude alike.
 - Every new table gets RLS policies in the same migration (read: signed-in; write: admin).
 - Regenerate TypeScript types after each migration.
 - Two Supabase projects: **staging** (local dev + every PR preview) and **production** (`main` only).
-- The pipeline applies migrations: to **staging** on every PR push, to **production** on merge — always **before** the new code is deployed. Never push an unmerged migration to production; never push migrations by hand.
+- **Staging is disposable.** On every PR push the pipeline resets staging, applies `main`'s migrations + the PR's new ones, and loads `supabase/seed.sql`. So concurrent or abandoned PRs never leave staging in a state another PR can't apply to. Never keep anything valuable in staging.
+- **Production** migrations run on merge, **before** the new code is deployed. Never push an unmerged migration to production; never push migrations by hand.
 - Migrations are additive (add columns/tables first, remove old ones in a later PR): new code never runs on an old schema (pipeline order), and old code keeps working on a new schema (rollback).
 
 ## Decisions
