@@ -6,7 +6,7 @@ How changes go from idea to production. Applies to humans and Claude alike.
 1. **Issue first.** Every piece of work starts as a GitHub issue: what and why, acceptance criteria as a checklist. No issue, no branch.
 2. **Branch per issue** from up-to-date `main`: `feat/<n>-short-name`, `fix/<n>-…`, `chore/<n>-…`, `docs/<n>-…` (`<n>` = issue number).
 3. **Small commits**, conventional messages (`feat: …`, `fix: …`, `chore: …`, `docs: …`).
-4. **Before opening a PR:** format, lint, typecheck and tests pass locally. UI changes checked on a phone-sized viewport.
+4. **Before opening a PR:** format, lint, typecheck and tests pass locally (CI re-checks and blocks the merge if not). UI changes checked on a phone-sized viewport.
 5. **Pull request** into `main`, body says `Closes #<n>`. Cloudflare Pages posts a **preview URL** — test it on your phone.
 6. **Review:** `/code-review` on the PR; fix what's real.
 7. **Merge** (squash) → `main` deploys to `subenlosdos.com` automatically. Branch deleted.
@@ -29,5 +29,9 @@ Any non-obvious choice (new dependency, new service, schema shape, trade-off) ge
 
 ## Working with Claude
 - Claude follows this loop. It may create branches, commit and run checks freely; it asks before pushing, opening PRs, creating issues, applying migrations or deploying.
+- **Shared vs personal config:**
+  - Committed (project rules, apply to everyone): `CLAUDE.md`, `.claude/settings.json` (format/lint hook, always-ask for push / deploy / prod DB), `.claude/hooks/`, `.claude/skills/`.
+  - Personal (never committed): `.claude/settings.local.json` (e.g. your permission allowlist), `CLAUDE.local.md`, anything in `~/.claude/`. Local files override the shared ones.
+  - Claude config is a convenience, not enforcement. Code standards are enforced by CI on every PR (format check, lint, typecheck, tests, build), required to merge.
 - Repeated procedures become skills (`.claude/skills/`) only after they've been done twice by hand.
 - Context lives in files, not chat: `CLAUDE.md` (rules), `brief.md` (design/voice), `docs/decisions.md` (why), this file (how).

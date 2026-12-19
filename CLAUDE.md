@@ -25,6 +25,7 @@ Mobile-first PWA: same codebase serves the website and the installable app.
 - **Schema changes only via migrations** in `supabase/migrations/` (committed). Never edit schema in the dashboard. Regenerate TS types after each migration.
 - No signups: users are invited from the Supabase dashboard.
 - **Infra changes only via Terraform** in `infra/` (never click-ops in dashboards, except the documented manual steps). `terraform apply` is always a deliberate, confirmed step.
+- `.claude/settings.json` is shared: only project-wide rules go there. Personal preferences go in `.claude/settings.local.json` / `CLAUDE.local.md` (gitignored).
 - GitHub: use the `gh` CLI. Git transport is SSH.
 
 ## Domain model (initial)

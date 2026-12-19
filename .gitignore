@@ -16,3 +16,4 @@ supabase/.temp/
 *.tfvars
 !*.tfvars.example
 crash.log
+CLAUDE.local.md
