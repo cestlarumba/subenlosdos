@@ -171,3 +171,11 @@ Changed:
 - Unfinished matches aren't recorded.
 
 Rejected: saving every re-roll (inflates decree numbers, no use); clauses as a code constant (owner wants to manage them from the app).
+
+## 2026-12-20 — Data model for places, clauses and draws (#30)
+
+- **Match time is local wall-clock** (`2026-12-17T19:30`), no time zone. Why: one club, one city; storing UTC would need a configured zone to display correctly and could shift a late match to the next day. Revisit if the club ever plays across zones.
+- **«Sin cláusula» is not a clause**: a match or decree without one has `clauseId: null`. Why: a "none" entry in the list needed a magic id to hide it. El Sorteo offers "no clause" as an extra outcome (#12).
+- **Places and clauses share one shape** (`id`, `name`, `active`) and one parser. Inactive entries still resolve, so history keeps its labels.
+- **A match settling a draw must have the draw's pairs** (either order), and a draw settles at most one match. Checked at the data boundary.
+- **The parser is split per entity** (`src/data/parse/`) with shared primitives, instead of one growing file.

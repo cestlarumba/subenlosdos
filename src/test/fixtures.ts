@@ -1,10 +1,38 @@
 /** Small builders for domain test data. */
-import type { Match, MatchId, Player, PlayerId, SetScore, Team } from '@/domain/types';
+import type {
+  Clause,
+  ClauseId,
+  Draw,
+  DrawId,
+  Match,
+  MatchId,
+  Place,
+  PlaceId,
+  Player,
+  PlayerId,
+  SetScore,
+  Team,
+} from '@/domain/types';
 
 export const player = (id: string, name = id): Player => ({
   id: id as PlayerId,
   name,
   userId: null,
+  role: 'member',
+});
+
+export const TEST_PLACE_ID = 'pl-test' as PlaceId;
+
+export const place = (id: string, name = id, active = true): Place => ({
+  id: id as PlaceId,
+  name,
+  active,
+});
+
+export const clause = (id: string, name = id, active = true): Clause => ({
+  id: id as ClauseId,
+  name,
+  active,
 });
 
 export const sets = (...scores: [number, number][]): SetScore[] =>
@@ -31,14 +59,32 @@ export function match(
   return {
     id: `m-${String(counter)}` as MatchId,
     number: counter,
-    playedAt: '2026-12-01',
+    playedAt: '2026-12-01T20:00',
+    placeId: TEST_PLACE_ID,
+    format: 'full',
+    drawId: null,
     teamA: teamA as unknown as Team,
     teamB: teamB as unknown as Team,
     sets: setScores,
-    clause: null,
+    clauseId: null,
     note: null,
     createdBy: teamA[0] as PlayerId,
     createdAt: '2026-12-01T20:00:00Z',
+    ...overrides,
+  };
+}
+
+export function draw(overrides: Partial<Draw> = {}): Draw {
+  counter += 1;
+  return {
+    id: `d-${String(counter)}` as DrawId,
+    number: counter,
+    mode: 'leastPlayed',
+    teamA: ['a', 'b'] as unknown as Team,
+    teamB: ['c', 'd'] as unknown as Team,
+    extras: null,
+    createdBy: 'a' as PlayerId,
+    createdAt: '2026-12-01T19:00:00Z',
     ...overrides,
   };
 }

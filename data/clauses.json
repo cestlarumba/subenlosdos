@@ -1,0 +1,19 @@
+{
+  "clauses": [
+    {
+      "id": "c-golden-point",
+      "name": "Punto de oro",
+      "active": true
+    },
+    {
+      "id": "c-loser-pays",
+      "name": "El que pierde paga",
+      "active": true
+    },
+    {
+      "id": "c-b-starts-1-0",
+      "name": "Empieza 1–0 la B",
+      "active": true
+    }
+  ]
+}

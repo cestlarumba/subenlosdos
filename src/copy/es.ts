@@ -2,15 +2,6 @@
  * Every user-facing string. Spanish only (brief.md). Components never hard-code copy.
  * Templates are functions so wording stays here, not in components.
  */
-import type { ClauseId } from '@/config/rules';
-
-const clauseLabels: Record<ClauseId, string> = {
-  'golden-point': 'Punto de oro',
-  'loser-pays': 'El que pierde paga',
-  none: 'Sin cláusula',
-  'b-starts-1-0': 'Empieza 1–0 la B',
-};
-
 /** Locale for dates and numbers. */
 export const LOCALE = 'es-ES';
 
@@ -59,7 +50,6 @@ export const copy = {
     pair: (first: string, second: string) => `${first} & ${second}`,
     unknownPlayer: 'Socio desconocido',
   },
-  clauses: clauseLabels,
   matches: {
     filterLabel: 'Filtrar por jugador',
     all: 'Todos',
@@ -80,6 +70,10 @@ export const copy = {
       `${String(winnerGames)}–${String(loserGames)}`,
     tiebreak: (first: number, second: number) => `tie-break ${String(first)}–${String(second)}`,
     tiebreakLabel: 'Puntos del tie-break',
+    superTiebreak: (first: number, second: number) =>
+      `súper tie-break ${String(first)}–${String(second)}`,
+    when: (date: string, time: string) => `${date} · ${time}`,
+    unknownPlace: 'Pista desconocida',
   },
   standings: {
     tableCaption: 'Clasificación de socios',

@@ -4,7 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { appRoutes } from '@/app/routes';
 import { AuthProvider, type AuthService, type Session } from '@/auth';
 import { RepositoryProvider, type Repositories } from '@/data';
-import type { Match, Player, UserId } from '@/domain/types';
+import type { Clause, Draw, Match, Place, Player, UserId } from '@/domain/types';
 
 export function stubAuth(initial: Session['role'] | null): AuthService {
   let session: Session | null = initial ? { userId: 'u-test' as UserId, role: initial } : null;
@@ -15,16 +15,26 @@ export function stubAuth(initial: Session['role'] | null): AuthService {
   };
 }
 
-export function stubRepositories(
-  data: { players?: readonly Player[]; matches?: readonly Match[] } = {},
-): Repositories {
-  const matches = data.matches ?? [];
+interface StubData {
+  players?: readonly Player[];
+  places?: readonly Place[];
+  clauses?: readonly Clause[];
+  draws?: readonly Draw[];
+  matches?: readonly Match[];
+}
+
+const lookup = <T extends { readonly id: string }>(items: readonly T[] = []) => ({
+  list: () => Promise.resolve(items),
+  get: (id: string) => Promise.resolve(items.find((i) => i.id === id) ?? null),
+});
+
+export function stubRepositories(data: StubData = {}): Repositories {
   return {
     players: { list: () => Promise.resolve(data.players ?? []) },
-    matches: {
-      list: () => Promise.resolve(matches),
-      get: (id) => Promise.resolve(matches.find((m) => m.id === id) ?? null),
-    },
+    places: { list: () => Promise.resolve(data.places ?? []) },
+    clauses: { list: () => Promise.resolve(data.clauses ?? []) },
+    draws: lookup(data.draws),
+    matches: lookup(data.matches),
   };
 }
 

@@ -21,7 +21,8 @@
   letter-spacing: var(--tracking-eyebrow);
 }
 
-.date {
+.date,
+.place {
   font-size: var(--text-caption);
   color: var(--color-ink-muted);
 }

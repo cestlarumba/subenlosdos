@@ -1,4 +1,3 @@
-import { SCORING } from '@/config/rules';
 import { matchResult, setResult } from './scoring';
 import type { SetScore } from './types';
 
@@ -19,7 +18,7 @@ describe('setResult (regular sets)', () => {
     [set(7, 6, [12, 10]), 'A'],
     [set(6, 7, [5, 7]), 'B'],
   ])('accepts %o → %s', (s, winner) => {
-    expect(setResult(s, 0)).toEqual({ valid: true, winner });
+    expect(setResult(s, 0, 'full')).toEqual({ valid: true, winner });
   });
 
   it.each([
@@ -33,29 +32,43 @@ describe('setResult (regular sets)', () => {
     ['tie-break without a 2-point margin', set(7, 6, [7, 6])],
     ['tie-break that ran past a 2-point lead', set(7, 6, [11, 7])],
   ])('rejects %s', (_label, s) => {
-    expect(setResult(s, 0)).toEqual({ valid: false });
+    expect(setResult(s, 0, 'full')).toEqual({ valid: false });
   });
 });
 
 describe('setResult (super tie-break decider)', () => {
-  const rules = { ...SCORING, thirdSet: 'superTiebreak' as const };
-
   it('accepts a 1–0 set with a valid super tie-break in the third set', () => {
-    expect(setResult(set(1, 0, [10, 8]), 2, rules)).toEqual({ valid: true, winner: 'A' });
+    expect(setResult(set(1, 0, [10, 8]), 2, 'superTiebreak')).toEqual({ valid: true, winner: 'A' });
   });
 
   it('rejects a full set as the decider', () => {
-    expect(setResult(set(6, 4), 2, rules)).toEqual({ valid: false });
+    expect(setResult(set(6, 4), 2, 'superTiebreak')).toEqual({ valid: false });
   });
 
   it('still uses regular sets before the decider', () => {
-    expect(setResult(set(6, 4), 0, rules)).toEqual({ valid: true, winner: 'A' });
+    expect(setResult(set(6, 4), 0, 'superTiebreak')).toEqual({ valid: true, winner: 'A' });
+  });
+
+  it('rejects a super tie-break when the match is played to a full third set', () => {
+    expect(setResult(set(1, 0, [10, 8]), 2, 'full')).toEqual({ valid: false });
   });
 });
 
 describe('matchResult', () => {
+  it('validates the decider against the match format', () => {
+    const decider = set(0, 1, [8, 10]);
+    expect(matchResult([set(6, 4), set(4, 6), decider], 'superTiebreak')).toMatchObject({
+      status: 'won',
+      winner: 'B',
+    });
+    expect(matchResult([set(6, 4), set(4, 6), decider], 'full')).toEqual({
+      status: 'invalid',
+      reason: 'invalid-set',
+    });
+  });
+
   it('derives a straight-sets winner', () => {
-    expect(matchResult([set(6, 4), set(6, 3)])).toEqual({
+    expect(matchResult([set(6, 4), set(6, 3)], 'full')).toEqual({
       status: 'won',
       winner: 'A',
       setsA: 2,
@@ -64,7 +77,7 @@ describe('matchResult', () => {
   });
 
   it('derives a three-set winner', () => {
-    expect(matchResult([set(6, 4), set(3, 6), set(5, 7)])).toEqual({
+    expect(matchResult([set(6, 4), set(3, 6), set(5, 7)], 'full')).toEqual({
       status: 'won',
       winner: 'B',
       setsA: 1,
@@ -73,7 +86,7 @@ describe('matchResult', () => {
   });
 
   it('reports 1–1 as incomplete', () => {
-    expect(matchResult([set(6, 4), set(3, 6)])).toEqual({ status: 'incomplete' });
+    expect(matchResult([set(6, 4), set(3, 6)], 'full')).toEqual({ status: 'incomplete' });
   });
 
   it.each([
@@ -82,6 +95,6 @@ describe('matchResult', () => {
     ['a set after the match was decided', [set(6, 4), set(6, 4), set(6, 0)], 'set-after-decided'],
     ['four sets', [set(6, 4), set(4, 6), set(6, 4), set(6, 4)], 'too-many-sets'],
   ])('rejects %s', (_label, sets, reason) => {
-    expect(matchResult(sets)).toEqual({ status: 'invalid', reason });
+    expect(matchResult(sets, 'full')).toEqual({ status: 'invalid', reason });
   });
 });

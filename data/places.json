@@ -1,0 +1,14 @@
+{
+  "places": [
+    {
+      "id": "pl-polideportivo",
+      "name": "El Polideportivo",
+      "active": true
+    },
+    {
+      "id": "pl-club-norte",
+      "name": "Club Norte",
+      "active": true
+    }
+  ]
+}

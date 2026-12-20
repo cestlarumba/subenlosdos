@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { stubRepositories } from '@/test/renderRoute';
 import type { Repositories } from './repositories';
 import { RepositoryProvider } from './RepositoryProvider';
 import { useMatches } from './hooks';
@@ -11,10 +12,7 @@ function MatchCount() {
 }
 
 function repos(list: Repositories['matches']['list']): Repositories {
-  return {
-    players: { list: () => Promise.resolve([]) },
-    matches: { list, get: () => Promise.resolve(null) },
-  };
+  return { ...stubRepositories(), matches: { list, get: () => Promise.resolve(null) } };
 }
 
 describe('useMatches', () => {
