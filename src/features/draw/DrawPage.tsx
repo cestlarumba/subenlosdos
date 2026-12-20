@@ -3,7 +3,8 @@ import { useIsAdmin } from '@/auth';
 import { PLAYERS_PER_MATCH } from '@/config/rules';
 import { copy } from '@/copy/es';
 import { combineResources, useClauses, useDraws, useMatches, usePlayers } from '@/data';
-import { nextDrawNumber, toggleChoice } from '@/domain/draw';
+import { nextDrawNumber } from '@/domain/draw';
+import { assignSlot } from '@/domain/lineup';
 import { labelsById } from '@/domain/labels';
 import { defaultRandom } from '@/domain/random';
 import type { Clause, Draw, Match, Player } from '@/domain/types';
@@ -62,8 +63,8 @@ function DrawBoard({ players, matches, clauses, draws }: BoardProps) {
         onExtras={(withExtras) => {
           apply({ ...settings, withExtras });
         }}
-        onToggleManual={(id) => {
-          apply({ ...settings, manualA: toggleChoice(settings.manualA, id) });
+        onAssign={(slot, player) => {
+          apply({ ...settings, lineup: assignSlot(settings.lineup, slot, player) });
         }}
       />
 
@@ -75,7 +76,7 @@ function DrawBoard({ players, matches, clauses, draws }: BoardProps) {
           </p>
         </>
       ) : (
-        <p className={styles.message}>{copy.draw.manualPrompt}</p>
+        <p className={styles.message}>{copy.draw.manualIncomplete}</p>
       )}
 
       <div className={styles.actions}>

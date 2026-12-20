@@ -1,4 +1,5 @@
 import { labelsById } from '@/domain/labels';
+import { SLOTS } from '@/domain/lineup';
 import type { ClauseId, PlaceId, PlayerId, Team } from '@/domain/types';
 import { draw, player } from '@/test/fixtures';
 import {
@@ -13,7 +14,6 @@ import {
   type MatchDraft,
 } from './draft';
 
-const ids = ['a', 'b', 'c', 'd'] as PlayerId[];
 const names = labelsById([
   player('a', 'Ana'),
   player('b', 'Bea'),
@@ -26,7 +26,14 @@ const games = (set: number, a: number, b: number): DraftAction[] => [
   { type: 'games', set, side: 'A', value: a },
   { type: 'games', set, side: 'B', value: b },
 ];
-const verdict = (d: MatchDraft) => verdictFor(d, pairingOf(d, ids), names);
+const verdict = (d: MatchDraft) => verdictFor(d, pairingOf(d), names);
+/** Fills the four slots in order: A right, A backhand, B right, B backhand. */
+const lineup = (...players: string[]): DraftAction[] =>
+  SLOTS.slice(0, players.length).map((slot, i) => ({
+    type: 'assign',
+    slot,
+    player: (players[i] ?? null) as PlayerId | null,
+  }));
 
 describe('initialDraft', () => {
   it('starts now, with two empty sets and the default format', () => {
@@ -39,11 +46,9 @@ describe('initialDraft', () => {
 
 describe('teams', () => {
   it('builds the pairs from two picks', () => {
-    const d = run(
-      { type: 'togglePlayer', id: 'a' as PlayerId },
-      { type: 'togglePlayer', id: 'c' as PlayerId },
-    );
-    expect(pairingOf(d, ids)).toEqual({ teamA: ['a', 'c'], teamB: ['b', 'd'] });
+    const d = run(...lineup('a', 'c', 'b', 'd'));
+    expect(pairingOf(d)).toEqual({ teamA: ['a', 'c'], teamB: ['b', 'd'] });
+    expect(pairingOf(run(...lineup('a', 'c', 'b', 'd').slice(0, 3)))).toBeNull();
   });
 
   it('takes pairs and clause from a draw and locks them', () => {
@@ -57,10 +62,11 @@ describe('teams', () => {
         clauseId: 'c-gold' as ClauseId,
       },
     });
-    const d = run({ type: 'useDraw', draw: decree }, { type: 'togglePlayer', id: 'a' as PlayerId });
+    const d = run({ type: 'useDraw', draw: decree }, ...lineup('a', 'b', 'c', 'd'));
     expect(d.drawId).toBe(decree.id);
     expect(d.clauseId).toBe('c-gold');
-    expect(pairingOf(d, ids)).toEqual({ teamA: ['b', 'd'], teamB: ['a', 'c'] });
+    expect(pairingOf(d)).toEqual({ teamA: ['b', 'd'], teamB: ['a', 'c'] });
+    expect(run({ type: 'useDraw', draw: decree }).lineup.driveB).toBe('a');
     expect(draftReducer(d, { type: 'manual' }).drawId).toBeNull();
   });
 });
@@ -115,10 +121,7 @@ describe('score entry', () => {
 });
 
 describe('verdict', () => {
-  const teams: DraftAction[] = [
-    { type: 'togglePlayer', id: 'a' as PlayerId },
-    { type: 'togglePlayer', id: 'b' as PlayerId },
-  ];
+  const teams = lineup('a', 'b', 'c', 'd');
 
   it.each<[string, DraftAction[], string]>([
     ['untouched sets', [], 'Falta decidir'],
@@ -162,12 +165,11 @@ describe('missingFields', () => {
   it('lists what blocks saving, in form order', () => {
     expect(missingFields(start, null, verdict(start))).toEqual(['teams', 'place', 'score']);
     const ready = run(
-      { type: 'togglePlayer', id: 'a' as PlayerId },
-      { type: 'togglePlayer', id: 'b' as PlayerId },
+      ...lineup('a', 'b', 'c', 'd'),
       { type: 'place', id: 'pl-1' as PlaceId },
       ...games(0, 6, 4),
       ...games(1, 6, 4),
     );
-    expect(missingFields(ready, pairingOf(ready, ids), verdict(ready))).toEqual([]);
+    expect(missingFields(ready, pairingOf(ready), verdict(ready))).toEqual([]);
   });
 });

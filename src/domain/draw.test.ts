@@ -13,6 +13,7 @@ import {
   timesPlayed,
   type Pairing,
 } from './draw';
+import type { Lineup } from './lineup';
 import type { DrawId, PlayerId, Team } from './types';
 
 const ids = ['a', 'b', 'c', 'd'] as PlayerId[];
@@ -116,15 +117,16 @@ describe('extras', () => {
 describe('rollDecree', () => {
   const base = { players: ids, matches: [], clauses: [clause('c-gold')] };
 
-  it('keeps the admin’s pairs in «A dedo» and rolls only the extras', () => {
-    const chosen = pairing(['a', 'd'], ['b', 'c']);
+  it('keeps the admin’s pairs and sides in «A dedo», rolling only server and clause', () => {
+    const [a, b, c, d] = ids as [PlayerId, PlayerId, PlayerId, PlayerId];
+    const lineup: Lineup = { driveA: d, backhandA: a, driveB: b, backhandB: c };
     const decree = rollDecree(
-      { ...base, mode: 'manual', withExtras: true, manualPairing: chosen },
-      sequence(0.9, 0.1, 0.6, 0.1),
+      { ...base, mode: 'manual', withExtras: true, manualLineup: lineup },
+      sequence(0.6, 0.1),
     );
     expect(decree).toEqual({
       mode: 'manual',
-      ...chosen,
+      ...pairing(['d', 'a'], ['b', 'c']),
       extras: { driveA: 'd', driveB: 'b', server: 'b', clauseId: 'c-gold' },
     });
   });

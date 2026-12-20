@@ -10,6 +10,7 @@ import { labelsById } from '@/domain/labels';
 import type { Clause, Draw, Match, Place, Player, PlayerId, Team } from '@/domain/types';
 import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
+import { LineupPicker } from '@/features/lineup/LineupPicker';
 import { PageHeader } from '@/ui/PageHeader';
 import {
   draftReducer,
@@ -43,9 +44,8 @@ function MatchForm({ players, matches, places, clauses, draws }: FormData) {
   });
   const [number] = useState(() => nextMatchNumber(matches));
 
-  const ids = useMemo(() => players.map((p) => p.id), [players]);
   const names = useMemo(() => labelsById(players), [players]);
-  const pairing = pairingOf(draft, ids);
+  const pairing = pairingOf(draft);
   const verdict = verdictFor(draft, pairing, names);
   const missing = missingFields(draft, pairing, verdict);
   const name = (id: PlayerId) => names.get(id) ?? copy.teams.unknownPlayer;
@@ -88,25 +88,20 @@ function MatchForm({ players, matches, places, clauses, draws }: FormData) {
         </div>
       )}
 
-      <div className={styles.field}>
-        <div role="group" aria-label={copy.matchEntry.teamsLabel} className={styles.chips}>
-          {players.map((p) => (
-            <Chip
-              key={p.id}
-              pressed={draft.chosenA.includes(p.id)}
-              disabled={draft.drawId !== null}
-              onClick={() => {
-                dispatch({ type: 'togglePlayer', id: p.id });
-              }}
-            >
-              {p.name}
-            </Chip>
-          ))}
-        </div>
+      <section aria-label={copy.matchEntry.teamsLabel} className={styles.field}>
+        <LineupPicker
+          players={players}
+          lineup={draft.lineup}
+          showSides={false}
+          disabled={draft.drawId !== null}
+          onAssign={(slot, player) => {
+            dispatch({ type: 'assign', slot, player });
+          }}
+        />
         <p className={styles.hint}>
           {draft.drawId ? copy.matchEntry.teamsLocked : copy.matchEntry.teamsHint}
         </p>
-      </div>
+      </section>
 
       <ScoreCard
         teamNames={{ A: teamName(pairing?.teamA), B: teamName(pairing?.teamB) }}

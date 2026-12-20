@@ -1,6 +1,8 @@
 import { copy } from '@/copy/es';
 import type { DrawMode } from '@/config/rules';
+import type { Slot } from '@/domain/lineup';
 import type { Player, PlayerId } from '@/domain/types';
+import { LineupPicker } from '@/features/lineup/LineupPicker';
 import { Chip } from '@/ui/Chip';
 import type { DrawSettings } from './drawSettings';
 import styles from './DrawPage.module.css';
@@ -11,7 +13,7 @@ interface DrawControlsProps {
   readonly players: readonly Player[];
   readonly onMode: (mode: DrawMode) => void;
   readonly onExtras: (on: boolean) => void;
-  readonly onToggleManual: (id: PlayerId) => void;
+  readonly onAssign: (slot: Slot, player: PlayerId | null) => void;
 }
 
 export function DrawControls({
@@ -20,7 +22,7 @@ export function DrawControls({
   players,
   onMode,
   onExtras,
-  onToggleManual,
+  onAssign,
 }: DrawControlsProps) {
   return (
     <div className={styles.controls}>
@@ -39,19 +41,10 @@ export function DrawControls({
       </div>
 
       {settings.mode === 'manual' && (
-        <div role="group" aria-label={copy.draw.manualLabel} className={styles.chips}>
-          {players.map((p) => (
-            <Chip
-              key={p.id}
-              pressed={settings.manualA.includes(p.id)}
-              onClick={() => {
-                onToggleManual(p.id);
-              }}
-            >
-              {p.name}
-            </Chip>
-          ))}
-        </div>
+        <section aria-label={copy.draw.manualLabel} className={styles.lineup}>
+          <p className={styles.lineupHint}>{copy.draw.manualPrompt}</p>
+          <LineupPicker players={players} lineup={settings.lineup} onAssign={onAssign} showSides />
+        </section>
       )}
 
       <label className={styles.toggle}>
