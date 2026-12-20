@@ -12,7 +12,8 @@ import { Chip } from '@/ui/Chip';
 import { PlusIcon } from '@/ui/icons';
 import { PageHeader } from '@/ui/PageHeader';
 import { MatchCard } from './MatchCard';
-import { labelsById, type MatchLabels, toMatchView } from './matchView';
+import { labelsById } from '@/domain/labels';
+import { type MatchLabels, toMatchView } from './matchView';
 import styles from './MatchesPage.module.css';
 
 /** Query parameter holding the filtered player id (shareable, survives reloads). */

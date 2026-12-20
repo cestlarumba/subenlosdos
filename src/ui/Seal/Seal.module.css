@@ -1,0 +1,4 @@
+.seal {
+  transform: rotate(-10deg);
+  flex-shrink: 0;
+}

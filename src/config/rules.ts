@@ -16,7 +16,16 @@ export type DrawMode = (typeof DRAW_MODES)[number];
 
 export const DRAW = {
   defaultMode: 'leastPlayed' as DrawMode,
+  /** Extras (sides, server, clause) rolled by default; the user can switch them off. */
+  extrasByDefault: true as boolean,
+  /** «Sin cláusula» competes with the active clauses at equal odds. */
+  noClauseOption: true as boolean,
+  /** Modes only the admin may use. */
+  adminOnlyModes: ['manual'] as readonly DrawMode[],
 } as const;
+
+/** Players in a match (two pairs). */
+export const PLAYERS_PER_MATCH = 4;
 
 /** Scoring (docs/spec.md §3). */
 export const SCORING = {
