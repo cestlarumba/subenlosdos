@@ -6,6 +6,7 @@ Mobile-first PWA: same codebase serves the website and the installable app.
 **Current phase: local-only.** The app runs with `npm run dev`, data comes from JSON in `data/` through the repository layer, auth is faked. No cloud infra until the `Deploy` milestone.
 
 Read before working:
+
 - **`docs/spec.md`**: what the app does, the game rules, the open ⚠️ assumptions.
 - **`docs/engineering.md`**: how code is structured and written. **Follow it.**
 - **`docs/design.md`**: tokens, components, assets (`assets/brand/`). Voice: **`brief.md`**.
@@ -13,17 +14,19 @@ Read before working:
 - How work flows (issues → branch → PR → preview → merge): **`docs/workflow.md`**. Follow it.
 
 ## Stack
-| Layer | Choice |
-|---|---|
-| Frontend | Vite + React + TypeScript (strict), `vite-plugin-pwa` |
-| Hosting | Cloudflare Pages (direct upload), deployed by GitHub Actions: PR → preview + staging DB; `main` → release, prod migrations, prod deploy |
-| DB / Auth | Supabase (Postgres + RLS + Auth): `staging` project (local + PR previews) and `production` project (`main`) |
-| Auth methods | Google OAuth only (v1). Email OTP is v2, only if Google fails in the iOS PWA. No magic links. |
-| Infra as code | Terraform in `infra/` (Cloudflare, Supabase, GitHub providers); state in Cloudflare R2 |
-| Releases | semantic-release on merge to `main` → tag + GitHub Release; PR titles must be conventional commits |
-| Keep-alive | Cloudflare Cron Worker pinging Supabase every few days (free tier pauses after 7 idle days) |
+
+| Layer         | Choice                                                                                                                                  |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend      | Vite + React + TypeScript (strict), `vite-plugin-pwa`                                                                                   |
+| Hosting       | Cloudflare Pages (direct upload), deployed by GitHub Actions: PR → preview + staging DB; `main` → release, prod migrations, prod deploy |
+| DB / Auth     | Supabase (Postgres + RLS + Auth): `staging` project (local + PR previews) and `production` project (`main`)                             |
+| Auth methods  | Google OAuth only (v1). Email OTP is v2, only if Google fails in the iOS PWA. No magic links.                                           |
+| Infra as code | Terraform in `infra/` (Cloudflare, Supabase, GitHub providers); state in Cloudflare R2                                                  |
+| Releases      | semantic-release on merge to `main` → tag + GitHub Release; PR titles must be conventional commits                                      |
+| Keep-alive    | Cloudflare Cron Worker pinging Supabase every few days (free tier pauses after 7 idle days)                                             |
 
 ## Rules
+
 - **Work like a senior engineer** (`docs/engineering.md`): one clear responsibility per file (no monoliths, no pointless one-liners), pure tested domain logic, thin UI, data and auth behind interfaces, no magic values: rules in `src/config/`, every string in `src/copy/es.ts`, styling via tokens. Reuse when it pays; don't over-engineer.
 - **All UI copy is Spanish.** Code, comments, commits, docs in English.
 - **Mobile-first, one-handed.** Design for a phone at the court; desktop is a bonus.
@@ -37,10 +40,22 @@ Read before working:
 - GitHub: use the `gh` CLI. Git transport is SSH.
 
 ## Domain model
+
 See `docs/spec.md` §2 (players, matches with sets; winner derived, never stored).
 
 ## Commands
-_To be filled in when the app is scaffolded._
+
+Node 26 (`.nvmrc`; `nvm use`). Install with `npm ci --ignore-scripts`.
+
+| Command                                              | What                                                                    |
+| ---------------------------------------------------- | ----------------------------------------------------------------------- |
+| `npm run dev`                                        | Local dev server (http://localhost:5173)                                |
+| `npm run check`                                      | Everything CI runs: format check, lint, typecheck, tests, build         |
+| `npm run format`                                     | Prettier write                                                          |
+| `npm run lint` / `typecheck` / `test` / `test:watch` | Individual checks                                                       |
+| `npm run build` / `preview`                          | Production build (with service worker) and local preview                |
+| `npm run icons`                                      | Regenerate PWA icons from `assets/brand/icon-source.png` into `public/` |
 
 ## Backlog / status
+
 Tracked in GitHub Issues: milestone `v1` = working local app; milestone `Deploy` = cloud infra + pipeline; label `later` = parked ideas. Parked for later: El Sorteo randomizer extras (sides, serve, golden point, 1-0 head start, beers), push notifications, offline score entry.

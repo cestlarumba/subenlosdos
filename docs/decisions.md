@@ -5,33 +5,39 @@ Newest at the bottom. Format: context → decision → why → alternatives reje
 ---
 
 ## 2026-12-19 — App type: mobile-first PWA
+
 - **Decision:** One web app, installable as a PWA. No native/app-store builds.
 - **Why:** Install from the browser (iOS Safari "Add to Home Screen", Android Chrome "Install"). Same URL works on desktop. PWA bits (manifest + service worker) added from day one; cost is small, retrofitting navigation/layout later is not.
 - **Constraints adopted:** in-app navigation (no browser back button in installed iOS app), safe-area insets, cache app shell only, online-only data, explicit update prompt.
 
 ## 2026-12-19 — Hosting + backend: Cloudflare Pages + Supabase ("option B")
+
 - **Decision:** Static frontend on Cloudflare Pages; Supabase for Postgres, Auth and RLS.
 - **Why:** Domain is already on Cloudflare → no cross-provider DNS. Free, preview URL per PR. Supabase gives auth, an auto-generated API and row-level security with almost no backend code.
 - **Rejected:**
-  - *A — Vercel + Supabase:* works fine, but adds a provider and DNS-only (grey-cloud) record juggling for no gain. Vercel Hobby is non-commercial only (fine here, but irrelevant now).
-  - *C — all Cloudflare (Pages + Workers + D1 + Access):* never pauses, but means hand-writing an API, and Cloudflare Access login is clunky inside an installed PWA (redirect to another domain, sessions max ~1 month).
+  - _A — Vercel + Supabase:_ works fine, but adds a provider and DNS-only (grey-cloud) record juggling for no gain. Vercel Hobby is non-commercial only (fine here, but irrelevant now).
+  - _C — all Cloudflare (Pages + Workers + D1 + Access):_ never pauses, but means hand-writing an API, and Cloudflare Access login is clunky inside an installed PWA (redirect to another domain, sessions max ~1 month).
 - **Known limit:** Supabase free projects pause after 7 days without activity. Mitigation: Cloudflare Cron Trigger Worker that queries the DB every few days.
 
 ## 2026-12-19 — Auth: Google + email OTP code, invite-only
+
 - **Decision:** Google OAuth as primary, 6-digit email OTP as fallback. Public signups disabled; the 4 users are invited.
 - **Why:** Sessions persist (refresh tokens rotate, no expiry by default) → log in once per device. Google = one tap, no email rate limits. OTP covers the case where the OAuth redirect misbehaves in an installed iOS PWA.
-- **Rejected:** *Magic links* — on iOS the link opens in Safari, whose storage is separate from the installed PWA, so the app stays logged out.
+- **Rejected:** _Magic links_ — on iOS the link opens in Safari, whose storage is separate from the installed PWA, so the app stays logged out.
 - **Known limit:** Supabase's built-in SMTP sends only a few emails/hour. Fine for 4 users; if it bites, plug in a free SMTP provider.
 
 ## 2026-12-19 — Permissions: single admin writes
+
 - **Decision:** All signed-in users read everything; only the admin creates/edits/deletes. Enforced via RLS on `profiles.role`.
 - **Why:** Avoids concurrent/duplicate entries; simplest model for 4 people.
 
 ## 2026-12-19 — Scope of v1
+
 - Set-score logging, match history, multiple stats (W/L, set/game differential, partner chemistry, streaks, superlatives).
 - **Deferred:** push notifications (work on Android and iOS 16.4+ installed PWAs, not needed yet), El Sorteo randomizer extras, offline entry.
 
 ## 2026-12-19 — Infrastructure as code: Terraform, state in Cloudflare R2
+
 - **Decision:** All infra config lives in `infra/` as Terraform: Cloudflare (Pages project, custom domain, DNS, keep-alive Worker + cron), Supabase (project, auth settings), GitHub (labels, milestone, branch protection). State stored in a private Cloudflare R2 bucket via the S3 backend.
 - **Why:** Reproducible, reviewable in PRs, reusable for future projects. R2 is free (10 GB) and keeps everything in the Cloudflare account — no extra account.
 - **Out of Terraform on purpose:**
@@ -39,55 +45,63 @@ Newest at the bottom. Format: context → decision → why → alternatives reje
   - Google OAuth client → created manually in Google Cloud Console (not supported by the Google provider); client ID/secret passed to Terraform as variables.
   - Account creation, the R2 state bucket itself (bootstrap), inviting users → manual, one-off.
 - **Secrets:** never committed. `infra/terraform.tfvars` (gitignored) or env vars; documented in `infra/terraform.tfvars.example`. State contains secrets → bucket stays private.
-- **Rejected:** *HCP Terraform* — extra account, free-tier terms subject to change. *Dashboard click-ops* — not reproducible.
+- **Rejected:** _HCP Terraform_ — extra account, free-tier terms subject to change. _Dashboard click-ops_ — not reproducible.
 - **Run:** locally for now; GitHub Actions (plan on PR, apply on merge) possibly later.
 
 ## 2026-12-19 — GitHub tooling: `gh` CLI over GitHub MCP
+
 - **Decision:** Use the `gh` CLI for issues/PRs. Pushing stays on SSH.
 - **Why:** Claude Code's review/ship workflows use `gh`; one browser login, no PAT to manage; `gh auth token` can feed Terraform's GitHub provider.
-- **Rejected:** *GitHub MCP server* — needs PAT/OAuth config and adds many tools to context for no gain here.
+- **Rejected:** _GitHub MCP server_ — needs PAT/OAuth config and adds many tools to context for no gain here.
 
 ## 2026-12-19 — Two Supabase projects: staging + production
+
 - **Decision:** A second free Supabase project (`staging`) used by local dev and every Cloudflare Pages preview; `production` used only by `main`. Both managed by the same Terraform. Migrations hit production only after merge.
 - **Why:** With one project, PR previews read/write real data and a migration pushed before merge stays in production even if the PR is abandoned. The free tier allows two projects.
 - **Cost:** Keep-alive must ping both (each pauses after 7 idle days). Staging auth needs its own Google redirect URI.
-- **Rejected:** *Supabase branching* — paid. *Single project, accept risk* — cheap but the first bad migration breaks the live app.
+- **Rejected:** _Supabase branching_ — paid. _Single project, accept risk_ — cheap but the first bad migration breaks the live app.
 
 ## 2026-12-19 — Auth v1: Google only; email OTP deferred to v2
+
 - **Supersedes** the "Google + email OTP" entry above.
 - **Context:** Supabase's built-in SMTP only delivers to the project's team members (and is heavily rate-limited), so OTP for friends would need a custom SMTP provider (e.g. Resend) plus DNS records.
 - **Decision:** v1 ships Google login only. First task of the auth issue: verify Google login works inside the installed iOS PWA. If it doesn't, add email OTP + Resend (v2 issue).
 - **Why:** Everyone has a Google account (works with non-Gmail addresses too). One fewer service until there's evidence it's needed.
 
 ## 2026-12-19 — Releases: semantic-release on every merge, GitHub Releases as changelog
+
 - **Decision:** PR titles must follow conventional commits (CI check, required to merge). On every merge to `main`, semantic-release creates a version tag + GitHub Release with generated notes (`feat` → minor, `fix` → patch, breaking → major; `chore`/`docs` → no release). No committed `CHANGELOG.md`.
 - **Why:** Every merge deploys, so one merge = one deploy = one version. Version numbers are easier to reference for rollback than SHAs. Squash merge makes the PR title the commit on `main`, so that's the single place to enforce types.
 - **App shows the commit SHA** (not the version), because Cloudflare Pages builds before semantic-release tags. Each GitHub Release lists its commit. Revisit (deploy from GitHub Actions: release → build with version → deploy) if this gets annoying.
-- **Rejected:** *release-please* — versions are cut later than deploys, so live code would be unversioned. *Committed CHANGELOG.md* — the release bot would need to bypass `main` protection. *git-flow (develop → main)* — extra long-lived branch; PR previews + staging DB already cover pre-release testing.
+- **Rejected:** _release-please_ — versions are cut later than deploys, so live code would be unversioned. _Committed CHANGELOG.md_ — the release bot would need to bypass `main` protection. _git-flow (develop → main)_ — extra long-lived branch; PR previews + staging DB already cover pre-release testing.
 
 ## 2026-12-19 — Deploy from GitHub Actions (supersedes Pages git integration and "app shows SHA")
+
 - **Context:** With Cloudflare's git integration, Pages deploys `main` immediately while production migrations were a separate step → new code could run against the old schema. Also the build ran before semantic-release tagged, so the app couldn't show its version.
 - **Decision:** Cloudflare Pages project in direct-upload mode; one GitHub Actions pipeline deploys:
   - PR: apply migrations to staging → build → `wrangler pages deploy` preview → comment URL on the PR.
   - `main`: semantic-release → apply migrations to production → build with the version → deploy production.
-  The app shows the version (e.g. `v1.4.0`).
+    The app shows the version (e.g. `v1.4.0`).
 - **Secrets:** Cloudflare API token + account id, Supabase access token, DB passwords / project refs per env, stored as GitHub Actions secrets (managed by Terraform).
 - **Squash merge:** repo set to commit title = PR title, message = blank (so single-commit PRs and stray `BREAKING CHANGE:` in branch commits can't skew versions). Breaking changes use `!` in the PR title.
-- **Rejected:** *Pages git integration + manual prod migration* — ordering race. *Migration-first PRs by discipline* — error-prone.
+- **Rejected:** _Pages git integration + manual prod migration_ — ordering race. _Migration-first PRs by discipline_ — error-prone.
 
 ## 2026-12-20 — Pipeline details (refines "Deploy from GitHub Actions")
+
 - **Release last:** `main` pipeline = compute next version (semantic-release dry run) → prod migrations → build → deploy → publish tag + GitHub Release. A failed migration/deploy leaves no Release, so every Release was live.
 - **Build stamp `vX.Y.Z+<sha>`:** no-release merges (`chore`, `docs`, …) still deploy; the SHA distinguishes them.
 - **Serialized:** production workflow uses a single concurrency group with `cancel-in-progress: false`; staging/preview runs use a group per PR.
 - **Disposable staging:** each PR run resets staging and re-applies `main` + PR migrations + seed, avoiding migration-history conflicts between concurrent or abandoned PRs. Staging data is never valuable.
 
 ## 2026-12-20 — Semantic release set up ahead of the app (#19)
+
 - Standalone `Release` workflow on push to `main` + `PR title` check; config in `.releaserc.json` (conventionalcommits preset; commit-analyzer, release-notes-generator, github).
 - semantic-release 26 requires **Node ≥ 26.13** (npm 12); the workflow uses Node 26.
 - Interim: once the deploy pipeline exists (#2) the release step moves into it and becomes "publish last".
 - `npm audit` flags moderate/high advisories in semantic-release's transitive deps (bundled npm plugin: `tar`, `glob`). Accepted: they run only in our release job, on our own repo content; `audit fix --force` would downgrade semantic-release. Dependabot picks up upstream fixes.
 
 ## 2026-12-20 — Supply-chain hardening: pin everything by hash
+
 - **Context:** Tags are mutable (e.g. the 2025 `tj-actions/changed-files` compromise retagged versions to malicious commits); npm worms spread through unpinned transitive deps and install scripts.
 - **Decision:**
   - GitHub Actions pinned to **full commit SHA** with the version as a comment (`uses: owner/action@<sha> # vX.Y.Z`).
@@ -97,11 +111,23 @@ Newest at the bottom. Format: context → decision → why → alternatives reje
 - **Trade-off:** less readable than `@v6`, update PRs to review. Worth it for repos holding deploy secrets.
 
 ## 2026-12-20 — Local-first: no infrastructure until the app works
+
 - **Decision:** Build v1 to run entirely locally. Data from JSON files in `data/` behind a repository interface; fake auth (always signed in as a configured user). Infra issues (#3, #4, #5, #7, #13, #23) move to a new `Deploy` milestone.
 - **Why:** Owner has no Supabase/Cloudflare accounts yet and wants to see the app working first. The repository/auth interfaces make the later switch an adapter change, not a rewrite.
 - **Local DB:** a local Supabase (CLI + Docker, no account needed) is the next step the owner will do; until then the app is read-only.
 - **Consequence:** stats are computed in the app (pure TS) instead of SQL views. Fine for 4 players and keeps one implementation for both adapters.
 
 ## 2026-12-20 — Spec, design and engineering docs
+
 - `docs/spec.md` (behaviour + rules, with ⚠️ assumptions chosen while the owner was away), `docs/design.md` (tokens/components/assets, mockup link), `docs/engineering.md` (structure and standards). Brand assets moved to `assets/brand/` with transparent variants of the logo and seal.
 - Fonts will be self-hosted (no Google Fonts CDN) so the PWA works offline and makes no third-party requests.
+
+## 2026-12-20 — Scaffold tooling (#2)
+
+- **Stack:** Vite 8, React 19, TypeScript 6.0 (strict + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`), Vitest 5 + Testing Library, ESLint 9 (typescript-eslint strict type-checked, react-hooks, jsx-a11y), Prettier, CSS Modules over design tokens, `vite-plugin-pwa` (prompt-to-update, app shell only).
+- **Why TS 6.0 and ESLint 9, not 7 / 10:** typescript-eslint supports TypeScript `<6.1`, and eslint-plugin-jsx-a11y supports ESLint `≤9`. Upgrade when those plugins catch up (Dependabot will propose it).
+- **Version policy at install:** newest release that had been public ≥7 days (same spirit as the Dependabot cooldown).
+- **Node 26** everywhere (`.nvmrc`, CI and release read it).
+- **Fonts:** self-hosted Latin subset only (all Spanish characters are in U+0000–00FF); keeps the offline cache small.
+- **PWA icons:** generated once with `npm run icons` from a tightly cropped `assets/brand/icon-source.png` and committed in `public/`. The plugin's build-time icon integration silently produced no files, so it isn't used.
+- **ESLint guard:** `import.meta.env` may only be read in `src/config/`.
