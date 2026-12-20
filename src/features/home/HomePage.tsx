@@ -2,7 +2,7 @@ import { type ReactNode, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth, useIsAdmin } from '@/auth';
 import { HOME } from '@/config/app';
-import { QUERY, ROUTES } from '@/config/routes';
+import { matchHref, newMatchFromDraw, ROUTES } from '@/config/routes';
 import { copy } from '@/copy/es';
 import { formatWeekdayDate } from '@/copy/format';
 import { combineResources, useClauses, useDraws, useMatches, usePlaces, usePlayers } from '@/data';
@@ -101,10 +101,7 @@ function HomeBoard({ players, matches, places, clauses, draws }: HomeData) {
           <p className={styles.pendingPairs}>{p.pairs}</p>
           {p.clause && <Pill>{p.clause}</Pill>}
           {isAdmin && (
-            <Link
-              to={`${ROUTES.newMatch}?${QUERY.draw}=${encodeURIComponent(p.id)}`}
-              className={styles.sectionLink}
-            >
+            <Link to={newMatchFromDraw(p.id)} className={styles.sectionLink}>
               {copy.home.recordDraw}
             </Link>
           )}
@@ -114,7 +111,7 @@ function HomeBoard({ players, matches, places, clauses, draws }: HomeData) {
       {latest && (
         <Section
           title={copy.home.latest}
-          link={{ to: `${ROUTES.matches}#${latest.id}`, label: copy.home.seeMatch }}
+          link={{ to: matchHref(latest.id), label: copy.home.seeMatch }}
         >
           <MatchCard view={toMatchView(latest, labels)} />
         </Section>

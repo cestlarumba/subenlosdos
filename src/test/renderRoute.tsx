@@ -23,9 +23,13 @@ interface StubData {
   matches?: readonly Match[];
 }
 
+/** Stub saves fail: tests that save use the in-memory JSON repositories instead. */
+const noSaving = () => Promise.reject(new Error('stub repositories do not save'));
+
 const lookup = <T extends { readonly id: string }>(items: readonly T[] = []) => ({
   list: () => Promise.resolve(items),
   get: (id: string) => Promise.resolve(items.find((i) => i.id === id) ?? null),
+  create: noSaving,
 });
 
 export function stubRepositories(data: StubData = {}): Repositories {

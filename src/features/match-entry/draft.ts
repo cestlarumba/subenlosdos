@@ -4,6 +4,7 @@
  */
 import { SCORE_ENTRY, SCORING, type MatchFormat } from '@/config/rules';
 import { copy } from '@/copy/es';
+import type { NewMatch } from '@/data';
 import type { Pairing } from '@/domain/draw';
 import {
   assignSlot,
@@ -209,4 +210,22 @@ export function missingFields(
   if (!draft.placeId) missing.push('place');
   if (verdict.kind !== 'won') missing.push('score');
   return missing;
+}
+
+/** The acta to save, once teams and place are set (the verdict says whether it's valid). */
+export function toNewMatch(draft: MatchDraft): NewMatch | null {
+  const pairing = pairingOf(draft);
+  if (!pairing || draft.placeId === null) return null;
+  const note = draft.note.trim();
+  return {
+    playedAt: draft.playedAt,
+    placeId: draft.placeId,
+    format: draft.format,
+    drawId: draft.drawId,
+    teamA: pairing.teamA,
+    teamB: pairing.teamB,
+    sets: toSetScores(draft.sets, draft.format),
+    clauseId: draft.clauseId,
+    note: note === '' ? null : note,
+  };
 }

@@ -4,6 +4,7 @@
  */
 import { createClient } from '@supabase/supabase-js';
 import { createSupabaseAuth } from '@/auth/supabase/supabaseAuth';
+import type { PlaceId, Team } from '@/domain/types';
 import type { Database } from '@/supabase/database.types';
 import { createSupabaseRepositories } from './supabaseRepositories';
 
@@ -12,6 +13,7 @@ const LOCAL = {
   // The CLI's fixed local publishable key: public, and only valid on this machine.
   key: 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH',
   login: { kind: 'password', email: 'maxi@subenlosdos.local', password: 'suben-local' },
+  admin: 'miguel@subenlosdos.local',
 } as const;
 
 describe.runIf(import.meta.env.SUPABASE_IT === '1')('local Supabase', () => {
@@ -26,5 +28,38 @@ describe.runIf(import.meta.env.SUPABASE_IT === '1')('local Supabase', () => {
     expect(session.role).toBe('member');
     expect((await repos.matches.list()).length).toBeGreaterThan(0);
     expect((await repos.players.list()).map((p) => p.name)).toContain('Ñete');
+  });
+
+  it('lets the admin save an acta, then removes it', async () => {
+    const client = createClient<Database>(LOCAL.url, LOCAL.key, {
+      auth: { persistSession: false },
+    });
+    await createSupabaseAuth(() => client).signIn({ ...LOCAL.login, email: LOCAL.admin });
+    const repos = createSupabaseRepositories(() => client);
+    const before = await repos.matches.list();
+    const saved = await repos.matches.create({
+      playedAt: '2026-12-21T19:30',
+      placeId: 'pl-club-norte' as PlaceId,
+      format: 'superTiebreak',
+      drawId: null,
+      teamA: ['p-miguel', 'p-nete'] as unknown as Team,
+      teamB: ['p-alvaro', 'p-maxi'] as unknown as Team,
+      sets: [
+        { gamesA: 6, gamesB: 4, tiebreak: null },
+        { gamesA: 3, gamesB: 6, tiebreak: null },
+        { gamesA: 1, gamesB: 0, tiebreak: { pointsA: 10, pointsB: 8 } },
+      ],
+      clauseId: null,
+      note: 'Prueba de integración',
+    });
+    expect(saved.number).toBe(Math.max(...before.map((m) => m.number)) + 1);
+    const back = await repos.matches.get(saved.id);
+    expect(back?.sets[2]?.tiebreak).toEqual({ pointsA: 10, pointsB: 8 });
+    expect(back?.createdBy).toBe('p-miguel');
+
+    // Leave the local database as it was (sets go with it: on delete cascade).
+    const { error } = await client.from('matches').delete().eq('id', saved.id);
+    expect(error).toBeNull();
+    expect(await repos.matches.get(saved.id)).toBeNull();
   });
 });

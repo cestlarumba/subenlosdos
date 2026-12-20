@@ -5,9 +5,12 @@ export type {
   ListRepository,
   LookupRepository,
   MatchRepository,
+  NewDraw,
+  NewMatch,
   PlaceRepository,
   PlayerRepository,
   Repositories,
+  Saved,
 } from './repositories';
 export { combineResources, type Resource } from './useResource';
 export { RepositoryProvider } from './RepositoryProvider';

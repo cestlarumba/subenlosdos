@@ -8,3 +8,4 @@ export { parseClauses, parsePlaces } from './catalog';
 export { parseDraws } from './draws';
 export { parseMatches, type MatchRefs } from './matches';
 export { parseClub, type Club, type RawClub } from './club';
+export { parseNewDraw, parseNewMatch, validationMeta, type SaveMeta } from './newRecords';

@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QUERY, ROUTES } from '@/config/routes';
+import { matchHref, QUERY, ROUTES } from '@/config/routes';
 import { copy } from '@/copy/es';
 import { createLocalRepositories } from '@/data/local/localRepositories';
 import { renderRoute } from '@/test/renderRoute';
@@ -84,6 +84,60 @@ describe('Levantar acta', () => {
     await userEvent.selectOptions(place, 'Club Norte');
     expect(screen.getByRole('button', { name: copy.matchEntry.save })).toHaveAccessibleDescription(
       'Faltan las parejas y un resultado válido.',
+    );
+  });
+
+  it('saves the acta from a pending draw and seals it', async () => {
+    const repositories = createLocalRepositories();
+    renderRoute(`${ROUTES.newMatch}?${QUERY.draw}=d-0003`, { repositories });
+    const place = await screen.findByRole('combobox', { name: copy.matchEntry.place });
+    await userEvent.selectOptions(place, 'Club Norte');
+    await score(0, 'A', 6);
+    await score(0, 'B', 2);
+    await score(1, 'A', 6);
+    await score(1, 'B', 3);
+    await userEvent.type(
+      screen.getByRole('textbox', { name: copy.matchEntry.note }),
+      ' Sin historia ',
+    );
+    await userEvent.click(screen.getByRole('button', { name: copy.matchEntry.save }));
+
+    expect(await screen.findByRole('heading', { name: copy.matchEntry.saved(7) })).toBeVisible();
+    const saved = (await repositories.matches.list()).at(-1);
+    expect(saved).toMatchObject({
+      number: 7,
+      drawId: 'd-0003',
+      placeId: 'pl-club-norte',
+      clauseId: 'c-loser-pays',
+      note: 'Sin historia',
+      sets: [
+        { gamesA: 6, gamesB: 2, tiebreak: null },
+        { gamesA: 6, gamesB: 3, tiebreak: null },
+      ],
+    });
+    expect(screen.getByRole('link', { name: copy.matchEntry.viewSaved })).toHaveAttribute(
+      'href',
+      matchHref(saved?.id ?? ''),
+    );
+  });
+
+  it('says so when saving fails, keeping what was entered', async () => {
+    const repositories = createLocalRepositories();
+    const failing = {
+      ...repositories,
+      matches: { ...repositories.matches, create: () => Promise.reject(new Error('offline')) },
+    };
+    renderRoute(`${ROUTES.newMatch}?${QUERY.draw}=d-0003`, { repositories: failing });
+    await userEvent.selectOptions(
+      await screen.findByRole('combobox', { name: copy.matchEntry.place }),
+      'Club Norte',
+    );
+    await score(0, 'A', 6);
+    await score(1, 'A', 6);
+    await userEvent.click(screen.getByRole('button', { name: copy.matchEntry.save }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(copy.matchEntry.saveError);
+    expect(screen.getByRole('status', { name: copy.matchEntry.resultLabel })).toHaveTextContent(
+      'Ganan',
     );
   });
 });
