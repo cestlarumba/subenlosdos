@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { UserId } from '@/domain/types';
 import { AuthProvider } from './AuthProvider';
@@ -52,5 +52,43 @@ describe('AuthProvider', () => {
     );
     await userEvent.click(await screen.findByRole('button', { name: 'in' }));
     expect(await screen.findByText('not-admin')).toBeInTheDocument();
+  });
+});
+
+describe('AuthProvider (failures and races)', () => {
+  it('falls back to signed-out when restoring the session fails', async () => {
+    const failing: AuthService = {
+      getSession: () => Promise.reject(new Error('storage blocked')),
+      signIn: () => Promise.resolve({ userId: 'u-x' as UserId, role: 'admin' }),
+      signOut: () => Promise.resolve(),
+    };
+    render(
+      <AuthProvider service={failing}>
+        <Probe />
+      </AuthProvider>,
+    );
+    expect(await screen.findByText('signed-out')).toBeInTheDocument();
+  });
+
+  it('does not let a slow session restore override a newer sign-in', async () => {
+    let resolveRestore: (session: Session | null) => void = () => undefined;
+    const slow: AuthService = {
+      getSession: () => new Promise((resolve) => (resolveRestore = resolve)),
+      signIn: () => Promise.resolve({ userId: 'u-x' as UserId, role: 'admin' }),
+      signOut: () => Promise.resolve(),
+    };
+    render(
+      <AuthProvider service={slow}>
+        <Probe />
+      </AuthProvider>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'in' }));
+    expect(await screen.findByText('signed-in')).toBeInTheDocument();
+
+    await act(async () => {
+      resolveRestore(null);
+      await Promise.resolve();
+    });
+    expect(screen.getByText('signed-in')).toBeInTheDocument();
   });
 });

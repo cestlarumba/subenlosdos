@@ -10,3 +10,18 @@ export type ClauseId = (typeof CLAUSE_IDS)[number];
 export function isClauseId(value: unknown): value is ClauseId {
   return CLAUSE_IDS.some((id) => id === value);
 }
+
+/** Scoring (docs/spec.md §3). */
+export const SCORING = {
+  setsToWin: 2,
+  /** Games needed to win a regular set (with a 2-game margin, else 7–5 / 7–6). */
+  gamesPerSet: 6,
+  /** Points to win a tie-break at 6–6 (margin 2). */
+  tiebreakPoints: 7,
+  /** Format of a deciding third set: a full set, or a super tie-break stored as 1–0. */
+  thirdSet: 'full' as 'full' | 'superTiebreak',
+  /** Points to win a super tie-break (margin 2). */
+  superTiebreakPoints: 10,
+} as const;
+
+export type ScoringRules = typeof SCORING;

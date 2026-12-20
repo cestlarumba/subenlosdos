@@ -3,6 +3,7 @@
  * typed domain objects here, or fail loudly with the path of the bad value.
  */
 import { isClauseId } from '@/config/rules';
+import { matchResult } from '@/domain/scoring';
 import type {
   Match,
   MatchId,
@@ -133,13 +134,19 @@ export function parseMatches(
     if (clause !== null && !isClauseId(clause)) {
       throw new DataError(`${p}.clause`, `unknown clause ${JSON.stringify(clause)}`);
     }
+    const sets = array(raw.sets, `${p}.sets`).map((s, j) => setScore(s, `${p}.sets[${j}]`));
+    const result = matchResult(sets);
+    if (result.status !== 'won') {
+      const why = result.status === 'invalid' ? result.reason : 'no winner';
+      throw new DataError(`${p}.sets`, `not a finished, valid match (${why})`);
+    }
     return {
       id: text(raw.id, `${p}.id`) as MatchId,
       number: count(raw.number, `${p}.number`),
       playedAt: isoDate(raw.playedAt, `${p}.playedAt`),
       teamA,
       teamB,
-      sets: array(raw.sets, `${p}.sets`).map((s, j) => setScore(s, `${p}.sets[${j}]`)),
+      sets,
       clause,
       note: nullable(raw.note, `${p}.note`, text),
       createdBy: playerId(raw.createdBy, `${p}.createdBy`, known),

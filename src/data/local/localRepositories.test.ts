@@ -18,9 +18,9 @@ describe('createLocalRepositories', () => {
     expect(await repos.matches.get('missing' as MatchId)).toBeNull();
   });
 
-  it('fails at creation when the seed is invalid', () => {
-    expect(() => createLocalRepositories({ players: [], matches: [{}] })).toThrow(
-      /Invalid data at matches\[0\]/,
-    );
+  it('rejects every call (instead of throwing at creation) when the seed is invalid', async () => {
+    const repos = createLocalRepositories({ players: [], matches: [{}] });
+    await expect(repos.matches.list()).rejects.toThrow(/Invalid data at matches\[0\]/);
+    await expect(repos.players.list()).rejects.toThrow(/Invalid data at matches\[0\]/);
   });
 });

@@ -67,3 +67,22 @@ describe('parseMatches', () => {
     expect(() => parseMatches('nope', players)).toThrow(DataError);
   });
 });
+
+describe('parseMatches (scores)', () => {
+  it.each([
+    ['no sets', { sets: [] }, /no-sets/],
+    ['6–6 without tie-break', { sets: [{ gamesA: 6, gamesB: 6, tiebreak: null }] }, /invalid-set/],
+    [
+      'an unfinished match',
+      {
+        sets: [
+          { gamesA: 6, gamesB: 4, tiebreak: null },
+          { gamesA: 4, gamesB: 6, tiebreak: null },
+        ],
+      },
+      /no winner/,
+    ],
+  ])('rejects %s', (_label, override, message) => {
+    expect(() => parseMatches([{ ...validMatch, ...override }], players)).toThrow(message);
+  });
+});

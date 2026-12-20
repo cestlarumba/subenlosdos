@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { appConfig } from '@/config/app';
 import { AuthContext, type AuthContextValue, type SessionState } from './AuthContext';
 import { createAuth } from './createAuth';
@@ -13,14 +13,25 @@ interface AuthProviderProps {
 export function AuthProvider({ children, service }: AuthProviderProps) {
   const auth = useMemo(() => service ?? createAuth(appConfig.dataSource), [service]);
   const [state, setState] = useState<SessionState>({ status: 'loading' });
+  // Every auth operation takes a ticket; only the latest one may update state, so a slow
+  // session restore can't overwrite a sign-in/out that happened meanwhile.
+  const latest = useRef(0);
 
   useEffect(() => {
-    let current = true;
-    void auth.getSession().then((session) => {
-      if (current) setState(session ? { status: 'signed-in', session } : { status: 'signed-out' });
-    });
+    const ticket = ++latest.current;
+    auth.getSession().then(
+      (session) => {
+        if (ticket === latest.current) {
+          setState(session ? { status: 'signed-in', session } : { status: 'signed-out' });
+        }
+      },
+      () => {
+        // Restore failed (storage blocked, network): treat as signed out rather than spin.
+        if (ticket === latest.current) setState({ status: 'signed-out' });
+      },
+    );
     return () => {
-      current = false;
+      latest.current += 1;
     };
   }, [auth]);
 
@@ -28,12 +39,14 @@ export function AuthProvider({ children, service }: AuthProviderProps) {
     () => ({
       state,
       signIn: async () => {
+        const ticket = ++latest.current;
         const session = await auth.signIn();
-        setState({ status: 'signed-in', session });
+        if (ticket === latest.current) setState({ status: 'signed-in', session });
       },
       signOut: async () => {
+        const ticket = ++latest.current;
         await auth.signOut();
-        setState({ status: 'signed-out' });
+        if (ticket === latest.current) setState({ status: 'signed-out' });
       },
     }),
     [auth, state],
