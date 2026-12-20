@@ -1,4 +1,6 @@
+import { SCORING } from '@/config/rules';
 import { match, player, sets } from '@/test/fixtures';
+import { gamesOf } from './match';
 import { duoRecords, playerRecord, recordFor, standings } from './stats';
 import type { PlayerId } from './types';
 
@@ -107,5 +109,18 @@ describe('duoRecords', () => {
 describe('recordFor', () => {
   it('counts one player over any match list', () => {
     expect(recordFor('d' as PlayerId, history)).toEqual({ played: 3, wins: 1, losses: 2 });
+  });
+});
+
+describe('super tie-break decider', () => {
+  it('counts as a set but not as games', () => {
+    const m = match(
+      ['a', 'b'],
+      ['c', 'd'],
+      [...sets([6, 4], [4, 6]), { gamesA: 1, gamesB: 0, tiebreak: { pointsA: 10, pointsB: 8 } }],
+    );
+    const rules = { ...SCORING, thirdSet: 'superTiebreak' as const };
+    expect(gamesOf(m, 'A', rules)).toBe(10);
+    expect(gamesOf(m, 'B', rules)).toBe(10);
   });
 });

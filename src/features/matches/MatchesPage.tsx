@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useEffect, useMemo } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { useIsAdmin } from '@/auth';
 import { ROUTES } from '@/config/routes';
 import { copy } from '@/copy/es';
@@ -35,6 +35,15 @@ function MatchList({
   matches: readonly Match[];
 }) {
   const [params, setParams] = useSearchParams();
+  const { hash } = useLocation();
+
+  // Cards render after data loads, so the browser's own jump to #m-0006 has already missed.
+  useEffect(() => {
+    if (!hash) return;
+    const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+    target?.scrollIntoView({ block: 'start' });
+    target?.focus({ preventScroll: true });
+  }, [hash]);
   const selected = players.find((p) => p.id === params.get(PLAYER_PARAM)) ?? null;
 
   const sorted = useMemo(() => [...matches].sort(byNewest), [matches]);

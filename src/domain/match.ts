@@ -1,4 +1,5 @@
 /** Helpers for reading a single match. Matches in the app are validated, so they have a winner. */
+import { SCORING, type ScoringRules } from '@/config/rules';
 import { matchResult, setResult, type Side } from './scoring';
 import type { Match, PlayerId, Team } from './types';
 
@@ -35,8 +36,18 @@ export function setWinners(match: Match): (Side | null)[] {
   });
 }
 
-export function gamesOf(match: Match, side: Side): number {
-  return match.sets.reduce((sum, s) => sum + (side === 'A' ? s.gamesA : s.gamesB), 0);
+/** True for a deciding set played as a super tie-break (stored as 1–0; not real games). */
+export function isSuperTiebreakSet(index: number, rules: ScoringRules = SCORING): boolean {
+  return rules.thirdSet === 'superTiebreak' && index === rules.setsToWin * 2 - 2;
+}
+
+/** Games won by one side. A super tie-break decider counts as a set, never as games. */
+export function gamesOf(match: Match, side: Side, rules: ScoringRules = SCORING): number {
+  return match.sets.reduce(
+    (sum, s, i) =>
+      isSuperTiebreakSet(i, rules) ? sum : sum + (side === 'A' ? s.gamesA : s.gamesB),
+    0,
+  );
 }
 
 /** Newest first: by date, then by acta number. */

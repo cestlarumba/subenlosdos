@@ -1,5 +1,11 @@
 .card {
   padding: var(--space-3) var(--space-4);
+  scroll-margin-top: var(--space-4);
+}
+
+.card:focus {
+  outline: 2px solid var(--color-sand);
+  outline-offset: 2px;
 }
 
 .header {

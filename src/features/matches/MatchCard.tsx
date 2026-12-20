@@ -27,7 +27,13 @@ function ScoreLine({ row }: { row: TeamRow }) {
 export function MatchCard({ view }: { view: MatchView }) {
   const [top, bottom] = view.rows;
   return (
-    <Card as="article" className={styles.card} aria-labelledby={`${view.id}-title`}>
+    <Card
+      as="article"
+      id={view.id}
+      tabIndex={-1}
+      className={styles.card}
+      aria-labelledby={`${view.id}-title`}
+    >
       <header className={styles.header}>
         <h2 id={`${view.id}-title`} className={styles.title}>
           {view.title}

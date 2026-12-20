@@ -45,3 +45,14 @@ describe('Actas', () => {
     expect(await screen.findByText(copy.matches.empty)).toBeVisible();
   });
 });
+
+describe('Actas deep links', () => {
+  it('scrolls to and focuses the acta named in the URL hash once loaded', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
+    renderRoute(`${ROUTES.matches}#m-0003`, seed());
+    const card = await screen.findByRole('article', { name: 'ACTA Nº 3' });
+    expect(card).toHaveAttribute('id', 'm-0003');
+    expect(scroll.mock.contexts).toContain(card);
+    expect(card).toHaveFocus();
+  });
+});
