@@ -42,6 +42,16 @@ export const SCORING = {
 
 export type ScoringRules = typeof SCORING;
 
+/** Levantar acta's score entry (docs/spec.md §4). */
+export const SCORE_ENTRY = {
+  /** Sets shown when the form opens; the third is added on demand. */
+  initialSets: 2,
+  /** Highest value a games stepper reaches (7 for a 7–5 / 7–6 set). */
+  maxGames: SCORING.gamesPerSet + 1,
+  /** Highest value a tie-break points stepper reaches. */
+  maxPoints: 30,
+} as const;
+
 /**
  * Standings order (docs/spec.md §4 Clasificación): compared in this order, all descending
  * except `name`. Reorder to change how ties are broken.

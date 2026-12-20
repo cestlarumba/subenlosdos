@@ -1,0 +1,79 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { QUERY, ROUTES } from '@/config/routes';
+import { copy } from '@/copy/es';
+import { createLocalRepositories } from '@/data/local/localRepositories';
+import { renderRoute } from '@/test/renderRoute';
+
+const seed = () => ({ repositories: createLocalRepositories() });
+const status = () => screen.getByRole('status', { name: copy.matchEntry.resultLabel });
+
+async function score(set: number, side: 'A' | 'B', times: number) {
+  const group = screen.getByRole('group', { name: copy.matchEntry.setLabel(set) });
+  const plus = within(group).getByRole('button', {
+    name: copy.matchEntry.increase(copy.draw.pairs[side]),
+  });
+  for (let i = 0; i < times; i += 1) await userEvent.click(plus);
+}
+
+describe('Levantar acta', () => {
+  it('numbers the next acta and starts undecided, with save disabled', async () => {
+    renderRoute(ROUTES.newMatch, seed());
+    expect(await screen.findByText(/^Acta nº 7 · /)).toBeVisible();
+    expect(status()).toHaveTextContent(copy.matchEntry.verdict.pending);
+    const save = screen.getByRole('button', { name: copy.matchEntry.save });
+    expect(save).toBeDisabled();
+    expect(save).toHaveAccessibleDescription('Falta las parejas, la pista, un resultado válido.');
+  });
+
+  it('gives a live verdict as sets are entered', async () => {
+    renderRoute(ROUTES.newMatch, seed());
+    await screen.findByText(/^Acta nº 7/);
+    const teams = screen.getByRole('group', { name: copy.matchEntry.teamsLabel });
+    await userEvent.click(within(teams).getByRole('button', { name: 'Miguel' }));
+    await userEvent.click(within(teams).getByRole('button', { name: 'Maxi' }));
+
+    await score(0, 'A', 6);
+    await score(0, 'B', 4);
+    await score(1, 'A', 3);
+    await score(1, 'B', 6);
+    expect(status()).toHaveTextContent(copy.matchEntry.verdict.needsThirdSet);
+
+    await userEvent.click(screen.getByRole('button', { name: copy.matchEntry.addThirdSet }));
+    await score(2, 'A', 7);
+    await score(2, 'B', 5);
+    expect(status()).toHaveTextContent('Ganan Miguel & Maxi 2–1');
+  });
+
+  it('asks for tie-break points only on a 7–6 set', async () => {
+    renderRoute(ROUTES.newMatch, seed());
+    await screen.findByText(/^Acta nº 7/);
+    await score(0, 'A', 7);
+    expect(screen.queryByRole('group', { name: copy.matchEntry.tiebreakLabel(0) })).toBeNull();
+    await score(0, 'B', 6);
+    expect(screen.getByRole('group', { name: copy.matchEntry.tiebreakLabel(0) })).toBeVisible();
+  });
+
+  it('prefills and locks the pairs and clause from a pending draw in the URL', async () => {
+    renderRoute(`${ROUTES.newMatch}?${QUERY.draw}=d-0003`, seed());
+    const origin = await screen.findByRole('group', { name: copy.matchEntry.originLabel });
+    expect(
+      within(origin).getByRole('button', { name: copy.matchEntry.fromDraw(3) }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Miguel & Ñete')).toBeVisible();
+    expect(screen.getByText('Álvaro & Maxi')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Miguel' })).toBeDisabled();
+    expect(screen.getByRole('combobox', { name: copy.matchEntry.clause })).toHaveDisplayValue(
+      'El que pierde paga',
+    );
+  });
+
+  it('offers only active places, and the place clears from the missing list', async () => {
+    renderRoute(ROUTES.newMatch, seed());
+    const place = await screen.findByRole('combobox', { name: copy.matchEntry.place });
+    await userEvent.selectOptions(place, 'Club Norte');
+    expect(screen.getByRole('button', { name: copy.matchEntry.save })).toHaveAccessibleDescription(
+      'Falta las parejas, un resultado válido.',
+    );
+  });
+});

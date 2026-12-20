@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { useIsAdmin } from '@/auth';
-import { ROUTES } from '@/config/routes';
+import { QUERY, ROUTES } from '@/config/routes';
 import { copy } from '@/copy/es';
 import { formatLongDate } from '@/copy/format';
 import { combineResources, useClauses, useMatches, usePlaces, usePlayers } from '@/data';
@@ -15,9 +15,6 @@ import { MatchCard } from './MatchCard';
 import { labelsById } from '@/domain/labels';
 import { type MatchLabels, toMatchView } from './matchView';
 import styles from './MatchesPage.module.css';
-
-/** Query parameter holding the filtered player id (shareable, survives reloads). */
-export const PLAYER_PARAM = 'jugador';
 
 /** Element id from a URL hash; a malformed escape (e.g. `#%E0`) is used as written. */
 function decodeHash(hash: string): string {
@@ -57,13 +54,13 @@ function MatchList({
     target?.scrollIntoView({ block: 'start' });
     target?.focus({ preventScroll: true });
   }, [hash]);
-  const selected = players.find((p) => p.id === params.get(PLAYER_PARAM)) ?? null;
+  const selected = players.find((p) => p.id === params.get(QUERY.player)) ?? null;
 
   const sorted = useMemo(() => [...matches].sort(byNewest), [matches]);
   const shown = selected ? sorted.filter((m) => involves(m, selected.id)) : sorted;
 
   const select = (player: Player | null) => {
-    setParams(player ? { [PLAYER_PARAM]: player.id } : {}, { replace: true });
+    setParams(player ? { [QUERY.player]: player.id } : {}, { replace: true });
   };
 
   if (sorted.length === 0) return <p className={styles.message}>{copy.matches.empty}</p>;

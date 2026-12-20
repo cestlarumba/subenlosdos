@@ -92,6 +92,20 @@ export function rollExtras(
   };
 }
 
+/** Pairs from a hand-picked Pareja A, once two players are chosen; the rest are Pareja B. */
+export function pairingFromChoice(players: readonly PlayerId[], chosen: readonly PlayerId[]) {
+  if (chosen.length !== 2) return null;
+  const rest = players.filter((id) => !chosen.includes(id));
+  const pairing: Pairing = { teamA: chosen as unknown as Team, teamB: rest as unknown as Team };
+  return pairing;
+}
+
+/** Toggles a player in a hand-picked Pareja A, keeping at most two (the newest two). */
+export function toggleChoice(chosen: readonly PlayerId[], id: PlayerId): PlayerId[] {
+  if (chosen.includes(id)) return chosen.filter((c) => c !== id);
+  return [...chosen, id].slice(-2);
+}
+
 /** The pair that doesn't serve picks the side. */
 export const sidePicker = (extras: DrawExtras, { teamA }: Pairing): 'A' | 'B' =>
   teamA.includes(extras.server) ? 'B' : 'A';

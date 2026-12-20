@@ -2,7 +2,7 @@ import { type ReactNode, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth, useIsAdmin } from '@/auth';
 import { HOME } from '@/config/app';
-import { ROUTES } from '@/config/routes';
+import { QUERY, ROUTES } from '@/config/routes';
 import { copy } from '@/copy/es';
 import { formatWeekdayDate } from '@/copy/format';
 import { combineResources, useClauses, useDraws, useMatches, usePlaces, usePlayers } from '@/data';
@@ -99,6 +99,14 @@ function HomeBoard({ players, matches, places, clauses, draws }: HomeData) {
           <h2 className={styles.sectionTitle}>{p.title}</h2>
           <p className={styles.pendingPairs}>{p.pairs}</p>
           {p.clause && <Pill>{p.clause}</Pill>}
+          {isAdmin && (
+            <Link
+              to={`${ROUTES.newMatch}?${QUERY.draw}=${encodeURIComponent(p.id)}`}
+              className={styles.sectionLink}
+            >
+              {copy.home.recordDraw}
+            </Link>
+          )}
         </Card>
       ))}
 

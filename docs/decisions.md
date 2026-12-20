@@ -188,3 +188,12 @@ Rejected: saving every re-roll (inflates decree numbers, no use); clauses as a c
 - **Changing a setting re-rolls immediately**; nothing is saved until «Aceptar sorteo», which stays disabled until the local database step.
 - **The decree number shown is the next one** (highest saved + 1); it doesn't change on re-roll because re-rolls aren't saved.
 - Not in this PR: the «Sorteo pendiente» card (Inicio, #36) and «Levantar acta con este sorteo» (needs a saved draw and #9).
+
+## 2026-12-20 — Levantar acta form (#9)
+
+- **The form is a pure reducer** (`features/match-entry/draft.ts`): teams, sets, format, verdict and "what's missing" are tested without rendering.
+- **Teams:** from a pending draw (`?sorteo=<id>`, also linked from Inicio; pairs locked, clause prefilled) or picked by hand like «A dedo».
+- **Score entry:** two sets by default, third on demand; steppers clamp to 0–7 games (or 0–30 points for a super tie-break decider). Tie-break points appear only on a 7–6 set and stay optional. Changing the format resets the decider, because its numbers change meaning.
+- **Untouched sets (0–0) read as «Falta decidir»**, not as an invalid set, so the form doesn't open with an error.
+- **Save stays disabled** until writes exist; it explains what's missing (or that saving comes later). Saving, the sealed confirmation, edit and delete are #39.
+- Query parameter names live in `src/config/routes.ts` (`QUERY`).
