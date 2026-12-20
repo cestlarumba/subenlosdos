@@ -23,7 +23,7 @@ describe('Levantar acta', () => {
     expect(status()).toHaveTextContent(copy.matchEntry.verdict.pending);
     const save = screen.getByRole('button', { name: copy.matchEntry.save });
     expect(save).toBeDisabled();
-    expect(save).toHaveAccessibleDescription('Falta las parejas, la pista, un resultado válido.');
+    expect(save).toHaveAccessibleDescription('Faltan las parejas, la pista y un resultado válido.');
   });
 
   it('gives a live verdict as sets are entered', async () => {
@@ -73,7 +73,7 @@ describe('Levantar acta', () => {
     const place = await screen.findByRole('combobox', { name: copy.matchEntry.place });
     await userEvent.selectOptions(place, 'Club Norte');
     expect(screen.getByRole('button', { name: copy.matchEntry.save })).toHaveAccessibleDescription(
-      'Falta las parejas, un resultado válido.',
+      'Faltan las parejas y un resultado válido.',
     );
   });
 });

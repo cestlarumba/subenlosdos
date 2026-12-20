@@ -1,3 +1,4 @@
+import { copy } from './es';
 import {
   formatDecreeDate,
   formatLongDate,
@@ -42,5 +43,14 @@ describe('formatSigned', () => {
     expect(formatSigned(11)).toBe('+11');
     expect(formatSigned(-7)).toBe('\u22127');
     expect(formatSigned(0)).toBe('0');
+  });
+});
+
+describe('copy.matchEntry.missingList', () => {
+  it('agrees in number and joins the last item with «y»', () => {
+    expect(copy.matchEntry.missingList(['la pista'])).toBe('Falta la pista.');
+    expect(copy.matchEntry.missingList(['las parejas', 'la pista', 'un resultado válido'])).toBe(
+      'Faltan las parejas, la pista y un resultado válido.',
+    );
   });
 });

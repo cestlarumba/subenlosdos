@@ -163,7 +163,12 @@ export const copy = {
       place: 'la pista',
       score: 'un resultado válido',
     },
-    missingList: (items: readonly string[]) => `Falta ${items.join(', ')}.`,
+    /** «Falta la pista.» / «Faltan las parejas, la pista y un resultado válido.» */
+    missingList: (items: readonly string[]) => {
+      const last = items.at(-1) ?? '';
+      const list = items.length > 1 ? `${items.slice(0, -1).join(', ')} y ${last}` : last;
+      return `${items.length > 1 ? 'Faltan' : 'Falta'} ${list}.`;
+    },
     saveSoon: 'Guardar actas llegará con el archivo del club.',
   },
   matches: {
