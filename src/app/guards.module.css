@@ -1,9 +1,0 @@
-.checking {
-  min-height: 100dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-display);
-  font-style: italic;
-  color: var(--color-ink-soft);
-}

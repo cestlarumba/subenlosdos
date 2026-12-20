@@ -11,6 +11,7 @@ import type { Clause, Draw, Match, Place, Player, PlayerId, Team } from '@/domai
 import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
 import { LineupPicker } from '@/features/lineup/LineupPicker';
+import { Loading } from '@/ui/Loading';
 import { PageHeader } from '@/ui/PageHeader';
 import {
   draftReducer,
@@ -216,11 +217,7 @@ function MatchForm({ players, matches, places, clauses, draws }: FormData) {
 export function NewMatchPage() {
   const data = combineResources(usePlayers(), useMatches(), usePlaces(), useClauses(), useDraws());
   if (data.status === 'loading') {
-    return (
-      <p className={styles.message} role="status">
-        {copy.matchEntry.loading}
-      </p>
-    );
+    return <Loading message={copy.matchEntry.loading} />;
   }
   if (data.status === 'error') {
     return (

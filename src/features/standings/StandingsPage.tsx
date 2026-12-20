@@ -4,6 +4,7 @@ import { combineResources, useMatches, usePlayers } from '@/data';
 import { computeAwards } from '@/domain/awards';
 import { duoRecords, standings } from '@/domain/stats';
 import type { Match, Player } from '@/domain/types';
+import { Loading } from '@/ui/Loading';
 import { PageHeader } from '@/ui/PageHeader';
 import { AwardCard } from './AwardCard';
 import { toAwardView } from './awardView';
@@ -61,11 +62,7 @@ export function StandingsPage() {
   return (
     <>
       <PageHeader eyebrow={copy.pages.standings.eyebrow} title={copy.pages.standings.title} />
-      {data.status === 'loading' && (
-        <p className={styles.message} role="status">
-          {copy.standings.loading}
-        </p>
-      )}
+      {data.status === 'loading' && <Loading message={copy.standings.loading} />}
       {data.status === 'error' && (
         <p className={styles.message} role="alert">
           {copy.standings.loadError}

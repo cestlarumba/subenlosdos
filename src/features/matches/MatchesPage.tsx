@@ -10,6 +10,7 @@ import { recordFor } from '@/domain/stats';
 import type { Clause, Match, Place, Player } from '@/domain/types';
 import { Chip } from '@/ui/Chip';
 import { PlusIcon } from '@/ui/icons';
+import { Loading } from '@/ui/Loading';
 import { PageHeader } from '@/ui/PageHeader';
 import { MatchCard } from './MatchCard';
 import { labelsById } from '@/domain/labels';
@@ -142,11 +143,7 @@ export function MatchesPage() {
           )
         }
       />
-      {data.status === 'loading' && (
-        <p className={styles.message} role="status">
-          {copy.matches.loading}
-        </p>
-      )}
+      {data.status === 'loading' && <Loading message={copy.matches.loading} />}
       {data.status === 'error' && (
         <p className={styles.message} role="alert">
           {copy.matches.loadError}

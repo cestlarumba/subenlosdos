@@ -2,7 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth, useIsAdmin } from '@/auth';
 import { ROUTES } from '@/config/routes';
 import { copy } from '@/copy/es';
-import styles from './guards.module.css';
+import { Loading } from '@/ui/Loading';
 
 /** Members only. Signed-out visitors go to the login screen and come back afterwards. */
 export function RequireAuth() {
@@ -10,11 +10,7 @@ export function RequireAuth() {
   const location = useLocation();
 
   if (state.status === 'loading') {
-    return (
-      <p className={styles.checking} role="status">
-        {copy.session.checking}
-      </p>
-    );
+    return <Loading message={copy.session.checking} fullScreen />;
   }
   if (state.status === 'signed-out') {
     const from = location.pathname + location.search + location.hash;

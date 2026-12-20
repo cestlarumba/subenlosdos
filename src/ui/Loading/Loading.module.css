@@ -1,0 +1,103 @@
+/* Timings for the loading state (#41). */
+.loading {
+  --loading-delay: 200ms;
+  --bounce: 900ms;
+  /* Ball bottom (y 17) to the court line (y 38.5), in SVG units. */
+  --drop: 21.5px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) 0;
+  opacity: 0;
+  animation: appear 200ms ease-out var(--loading-delay) forwards;
+}
+
+.fullScreen {
+  min-height: 100dvh;
+  justify-content: center;
+  padding: 0;
+}
+
+.court {
+  width: 3rem;
+  height: 2.5rem;
+  overflow: visible;
+}
+
+.ball {
+  /* Squash from the ball's own bottom, so it stays centred and touches the line. */
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bounce var(--bounce) cubic-bezier(0.5, 0, 0.5, 1) infinite alternate;
+}
+
+.ballFill {
+  fill: var(--color-sand);
+}
+
+.seam {
+  fill: none;
+  stroke: var(--color-surface);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.shadow {
+  fill: var(--color-rule-strong);
+  transform-origin: 24px 38.5px;
+  animation: shadow var(--bounce) cubic-bezier(0.5, 0, 0.5, 1) infinite alternate;
+}
+
+.line {
+  stroke: var(--color-rule-strong);
+  stroke-width: 1;
+}
+
+.message {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--color-ink-soft);
+  text-align: center;
+}
+
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+
+/* The ball drops onto the line and squashes a little on contact. */
+@keyframes bounce {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(var(--drop)) scale(1.08, 0.92);
+  }
+}
+
+@keyframes shadow {
+  from {
+    transform: scale(0.5);
+    opacity: 0.4;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ball,
+  .shadow {
+    animation: none;
+  }
+
+  .ball {
+    transform: translateY(var(--drop));
+  }
+}
