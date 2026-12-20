@@ -8,7 +8,14 @@ import { catalogRaw, drawRaw, matchRaw, playerRaw, type Row } from '@/supabase/r
 import { clubRepositories } from '../clubRepositories';
 import type { DrawId, MatchId } from '@/domain/types';
 import type { Json } from '@/supabase/database.types';
-import { parseClub, parseNewDraw, parseNewMatch, validationMeta, type Club } from '../parse';
+import {
+  parseClub,
+  parseEditedMatch,
+  parseNewDraw,
+  parseNewMatch,
+  validationMeta,
+  type Club,
+} from '../parse';
 import { count, text } from '../parse/primitives';
 import type { Repositories, Saved } from '../repositories';
 
@@ -56,12 +63,29 @@ function savedFrom<Id extends string>(data: unknown, what: string): Saved<Id> {
 
 async function call(
   client: ClubClient,
-  fn: 'record_match' | 'accept_draw',
-  args: { key: string; match: Json } | { key: string; draw: Json },
+  fn: 'record_match' | 'accept_draw' | 'update_match',
+  args: { key: string; match: Json } | { key: string; draw: Json } | { id: string; match: Json },
 ): Promise<unknown> {
   const { data, error } = await client.rpc(fn, args as never);
   if (error) throw new Error(`Saving (${fn}): ${error.message}`);
   return data;
+}
+
+/**
+ * Deletes one row. Row-level security makes a refused delete match nothing rather than fail,
+ * so "nothing deleted" is checked: fine if the row is gone (e.g. a retry), refused otherwise.
+ */
+async function remove(
+  client: ClubClient,
+  table: 'matches' | 'draws',
+  id: string,
+  stillThere: () => Promise<boolean>,
+): Promise<void> {
+  const { data, error } = await client.from(table).delete().eq('id', id).select('id');
+  if (error) throw new Error(`Deleting (${table} ${id}): ${error.message}`);
+  if (data.length === 0 && (await stillThere())) {
+    throw new Error(`Deleting (${table} ${id}): not allowed`);
+  }
 }
 
 /**
@@ -103,5 +127,19 @@ export function createSupabaseRepositories(getClient: () => ClubClient): Reposit
       });
       return savedFrom<DrawId>(data, 'accept_draw');
     },
+    updateMatch: async (id, input) => {
+      parseEditedMatch(await load(), id, input);
+      const data = await call(getClient(), 'update_match', {
+        id,
+        match: input as unknown as Json,
+      });
+      return savedFrom<MatchId>(data, 'update_match');
+    },
+    removeMatch: (id) =>
+      remove(getClient(), 'matches', id, async () =>
+        (await load()).matches.some((m) => m.id === id),
+      ),
+    removeDraw: (id) =>
+      remove(getClient(), 'draws', id, async () => (await load()).draws.some((d) => d.id === id)),
   });
 }

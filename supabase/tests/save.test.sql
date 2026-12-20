@@ -4,6 +4,11 @@ select plan(14);
 
 create temporary table payload (match jsonb, draw jsonb);
 grant select on payload to authenticated;
+-- Next numbers from whatever the database holds (seed or the owner's own data).
+create temporary table base as select
+  (select coalesce(max(number), 0) + 1 from public.matches)::int as acta,
+  (select coalesce(max(number), 0) + 1 from public.draws)::int as draw;
+grant select on base to authenticated;
 insert into payload values (
   '{"playedAt": "2026-12-20T19:30", "placeId": "pl-club-norte", "format": "full",
     "drawId": null, "teamA": ["p-miguel", "p-maxi"], "teamB": ["p-nete", "p-alvaro"],
@@ -37,24 +42,26 @@ select set_config('request.jwt.claims', json_build_object(
   'role', 'authenticated')::text, true);
 set local role authenticated;
 select is(
-  (select (public.record_match('k-acta', match) ->> 'number')::int from payload), 7,
+  (select (public.record_match('k-acta', match) ->> 'number')::int from payload),
+  (select acta from base),
   'admin: the acta gets the next number');
 select is(
   (select count(*)::int from public.match_sets s join public.matches m on m.id = s.match_id
-    where m.number = 7), 2,
+    where m.id = 'k-acta'), 2,
   'the sets are saved with the acta');
 select is(
   (select tiebreak_b from public.match_sets s join public.matches m on m.id = s.match_id
-    where m.number = 7 and s.set_no = 2), 5::smallint,
+    where m.id = 'k-acta' and s.set_no = 2), 5::smallint,
   'tie-break points are kept');
 select is(
-  (select created_by from public.matches where number = 7), 'p-miguel',
+  (select created_by from public.matches where id = 'k-acta'), 'p-miguel',
   'the database records who saved it');
 select is(
-  (select (public.accept_draw('k-draw', draw) ->> 'number')::int from payload), 4,
+  (select (public.accept_draw('k-draw', draw) ->> 'number')::int from payload),
+  (select draw from base),
   'admin: the draw gets the next number');
 select is(
-  (select clause_id from public.draws where number = 4), 'c-golden-point',
+  (select clause_id from public.draws where id = 'k-draw'), 'c-golden-point',
   'the draw keeps its extras');
 select throws_ok(
   $$select public.record_match('k-bad', jsonb_set(match, '{teamB}', '["p-miguel", "p-alvaro"]'))
@@ -64,12 +71,14 @@ select throws_ok(
 -- Retrying with the same key returns what was saved, without a duplicate.
 select is(
   (select public.record_match('k-acta', match) from payload),
-  (select jsonb_build_object('id', 'k-acta', 'number', 7)),
+  (select jsonb_build_object('id', 'k-acta', 'number', acta) from base),
   'a retried acta returns the one already saved');
 select is(
-  (select (public.accept_draw('k-draw', draw) ->> 'number')::int from payload), 4,
+  (select (public.accept_draw('k-draw', draw) ->> 'number')::int from payload),
+  (select draw from base),
   'a retried draw returns the one already saved');
-select is((select count(*)::int from public.matches where number > 7), 0, 'no duplicate acta');
+select is((select count(*)::int from public.matches where number > (select acta from base)), 0,
+  'no duplicate acta');
 
 -- An acta without its sets is refused (checked at commit: forced here).
 select throws_ok(

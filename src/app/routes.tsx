@@ -5,6 +5,7 @@ import { DrawPage } from '@/features/draw/DrawPage';
 import { HomePage } from '@/features/home/HomePage';
 import { LoginPage } from '@/features/login/LoginPage';
 import { NewMatchPage } from '@/features/match-entry/NewMatchPage';
+import { EditMatchPage } from '@/features/match-entry/EditMatchPage';
 import { MatchesPage } from '@/features/matches/MatchesPage';
 import { StandingsPage } from '@/features/standings/StandingsPage';
 import { RequireAdmin, RequireAuth } from './guards';
@@ -31,7 +32,10 @@ export const appRoutes: RouteObject[] = [
         children: [
           {
             element: <StackLayout />,
-            children: [{ path: ROUTES.newMatch, element: <NewMatchPage /> }],
+            children: [
+              { path: ROUTES.newMatch, element: <NewMatchPage /> },
+              { path: ROUTES.editMatch, element: <EditMatchPage /> },
+            ],
           },
         ],
       },

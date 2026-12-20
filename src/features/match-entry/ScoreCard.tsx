@@ -5,7 +5,7 @@ import { isSuperTiebreakSet } from '@/domain/scoring';
 import { Card } from '@/ui/Card';
 import { Stepper } from '@/ui/Stepper';
 import { isTiebreakSet, maxFor, type DraftAction, type SetDraft, type Side } from './draft';
-import styles from './NewMatchPage.module.css';
+import styles from './MatchForm.module.css';
 
 interface ScoreCardProps {
   readonly teamNames: Readonly<Record<Side, string>>;

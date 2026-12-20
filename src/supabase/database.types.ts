@@ -350,6 +350,7 @@ export type Database = {
       current_player: { Args: Record<PropertyKey, never>; Returns: string };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       record_match: { Args: { key: string; match: Json }; Returns: Json };
+      update_match: { Args: { id: string; match: Json }; Returns: Json };
     };
     Enums: {
       [_ in never]: never;

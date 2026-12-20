@@ -251,3 +251,12 @@ Owner feedback on «A dedo»: sides couldn't be chosen, a mis-tap moved players 
 - **Was:** a weighted roll (1 / (times played + 1)), so the least-played pairing only came up some of the time (about 40% with the seed data). **Now:** it always picks the least-played pairing; the roll only breaks ties. Owner feedback: "least repeated is least repeated".
 - Accepted draws without an acta yet count too, or the next decree would repeat the one already on its way.
 - Re-rolling in this mode can still change who is A or B, the order inside each pair, sides, serve and clause; the pairing itself changes only among ties. «Al azar» is the mode for any pairing.
+
+## 2026-12-21 — Correcting and annulling (#39, part 3)
+
+- **Correct:** `update_match(id, match)` replaces details and sets in one transaction; number, author and creation time stay. The existing triggers still apply (2–3 sets, a draw's pairs). The form is the acta form prefilled (`draftFromMatch`, the inverse of `toNewMatch`, round-trip tested).
+- **Annul:** a plain delete under the admin's existing policy; sets cascade. A draw with an acta can't be deleted (the foreign key refuses it), so only pending decrees are annulled. Row-level security makes a refused delete match zero rows instead of failing, so the adapter checks: zero rows and still there → "not allowed"; already gone → fine (a retry).
+- **Two taps, no browser dialog:** `ConfirmButton` turns into a question with «Sí, anular» / «Cancelar». `window.confirm` is unreliable in an installed iOS app, and a modal is more than this needs.
+- **No list reload after a write:** the screen drops what it annulled; every screen loads fresh when opened. Rejected: a global data cache with invalidation (more machinery than four users need).
+- Not kept: who corrected an acta and when (no audit trail). Easy to add (`updated_by`, `updated_at`) if it's ever missed.
+- DB tests now count from the data present instead of assuming the seed, so they pass on a database the owner has used.

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { copy } from '@/copy/es';
 import { Card } from '@/ui/Card';
 import { cx } from '@/ui/cx';
@@ -24,7 +25,8 @@ function ScoreLine({ row }: { row: TeamRow }) {
   );
 }
 
-export function MatchCard({ view }: { view: MatchView }) {
+/** `actions`: the admin's controls (Corregir, Anular), shown under the acta. */
+export function MatchCard({ view, actions }: { view: MatchView; actions?: ReactNode }) {
   const [top, bottom] = view.rows;
   return (
     <Card
@@ -54,6 +56,8 @@ export function MatchCard({ view }: { view: MatchView }) {
           {view.note && <p className={styles.note}>{view.note}</p>}
         </footer>
       )}
+
+      {actions && <div className={styles.actions}>{actions}</div>}
     </Card>
   );
 }

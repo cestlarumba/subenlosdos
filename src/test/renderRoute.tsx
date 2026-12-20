@@ -30,6 +30,8 @@ const lookup = <T extends { readonly id: string }>(items: readonly T[] = []) => 
   list: () => Promise.resolve(items),
   get: (id: string) => Promise.resolve(items.find((i) => i.id === id) ?? null),
   create: noSaving,
+  update: noSaving,
+  remove: noSaving,
 });
 
 export function stubRepositories(data: StubData = {}): Repositories {

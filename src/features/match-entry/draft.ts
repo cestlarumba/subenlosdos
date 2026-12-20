@@ -16,7 +16,7 @@ import {
 } from '@/domain/lineup';
 import type { Labels } from '@/domain/labels';
 import { isSuperTiebreakSet, matchResult } from '@/domain/scoring';
-import type { ClauseId, Draw, DrawId, PlaceId, PlayerId, SetScore } from '@/domain/types';
+import type { ClauseId, Draw, DrawId, Match, PlaceId, PlayerId, SetScore } from '@/domain/types';
 
 /** One set as typed: games (or super tie-break points), plus optional tie-break points. */
 export interface SetDraft {
@@ -74,6 +74,36 @@ export function initialDraft(now: Date): MatchDraft {
     sets: Array.from({ length: SCORE_ENTRY.initialSets }, () => EMPTY_SET),
     clauseId: null,
     note: '',
+  };
+}
+
+/** An existing acta as a draft, to correct it (the inverse of `toNewMatch`). */
+export function draftFromMatch(match: Match): MatchDraft {
+  const [driveA, backhandA] = match.teamA;
+  const [driveB, backhandB] = match.teamB;
+  return {
+    drawId: match.drawId,
+    lineup: { driveA, backhandA, driveB, backhandB },
+    playedAt: match.playedAt,
+    placeId: match.placeId,
+    format: match.format,
+    sets: match.sets.map((s, i) =>
+      isSuperTiebreakSet(i, match.format)
+        ? {
+            a: s.tiebreak?.pointsA ?? 0,
+            b: s.tiebreak?.pointsB ?? 0,
+            tiebreakA: null,
+            tiebreakB: null,
+          }
+        : {
+            a: s.gamesA,
+            b: s.gamesB,
+            tiebreakA: s.tiebreak?.pointsA ?? null,
+            tiebreakB: s.tiebreak?.pointsB ?? null,
+          },
+    ),
+    clauseId: match.clauseId,
+    note: match.note ?? '',
   };
 }
 

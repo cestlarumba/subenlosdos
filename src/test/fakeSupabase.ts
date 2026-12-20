@@ -12,15 +12,24 @@ interface FakeOptions {
   readonly userId?: string | null;
   /** What `rpc` resolves to (default: a saved `{ id, number }`). */
   readonly rpcResult?: { data: unknown; error: { message: string } | null };
+  /** Deletes match nothing, as row-level security does for a member. */
+  readonly deniedDeletes?: boolean;
 }
 
 export function fakeSupabase({
-  tables = {},
+  tables: initialTables = {},
   failing,
   userId = null,
   rpcResult = { data: { id: 'new-id', number: 99 }, error: null },
+  deniedDeletes = false,
 }: FakeOptions = {}) {
-  const calls = { select: 0, rpc: [] as { fn: string; args: unknown }[] };
+  // Own copy: deletes change it, never the caller's fixtures.
+  const tables: Record<string, unknown[]> = { ...initialTables };
+  const calls = {
+    select: 0,
+    rpc: [] as { fn: string; args: unknown }[],
+    delete: [] as { table: string; filters: [string, unknown][] }[],
+  };
   const rpc = (fn: string, args: unknown) => {
     calls.rpc.push({ fn, args });
     return Promise.resolve(rpcResult);
@@ -29,16 +38,26 @@ export function fakeSupabase({
 
   const query = (table: string) => {
     const filters: [string, unknown][] = [];
+    let deleting = false;
+    const matching = (row: unknown) =>
+      filters.every(([column, value]) => (row as Record<string, unknown>)[column] === value);
     const result = () => {
       if (table === failing) return { data: null, error: { message: 'boom' } };
-      const rows = (tables[table] ?? []).filter((row) =>
-        filters.every(([column, value]) => (row as Record<string, unknown>)[column] === value),
-      );
-      return { data: rows, error: null };
+      const all = tables[table] ?? [];
+      if (!deleting) return { data: all.filter(matching), error: null };
+      calls.delete.push({ table, filters: [...filters] });
+      if (deniedDeletes) return { data: [], error: null };
+      const removed = all.filter(matching);
+      tables[table] = all.filter((row) => !matching(row));
+      return { data: removed, error: null };
     };
     const builder = {
+      delete: () => {
+        deleting = true;
+        return builder;
+      },
       select: () => {
-        calls.select += 1;
+        if (!deleting) calls.select += 1;
         return builder;
       },
       eq: (column: string, value: unknown) => {

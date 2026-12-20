@@ -5,6 +5,8 @@ import type { NewMatch } from './repositories';
 
 const empty: Club = { players: [], places: [], clauses: [], draws: [], matches: [] };
 const newMatch = {} as NewMatch;
+const unused = () => Promise.reject(new Error('unused'));
+const unusedEdits = { updateMatch: unused, removeMatch: unused, removeDraw: unused };
 
 /** A club whose matches can be "saved" behind the repository's back. */
 function setup(save: (club: { current: Club }, key: string) => Promise<never>) {
@@ -12,6 +14,7 @@ function setup(save: (club: { current: Club }, key: string) => Promise<never>) {
   const writers: ClubWriters = {
     createMatch: (_match, key) => save(club, key),
     createDraw: () => Promise.reject(new Error('unused')),
+    ...unusedEdits,
   };
   return clubRepositories(() => Promise.resolve(club.current), writers);
 }
@@ -37,6 +40,7 @@ describe('clubRepositories saving', () => {
     const writers: ClubWriters = {
       createMatch: () => Promise.reject(new Error('offline')),
       createDraw: () => Promise.reject(new Error('unused')),
+      ...unusedEdits,
     };
     let loads = 0;
     const repos = clubRepositories(() => {

@@ -35,11 +35,17 @@ export interface DrawRepository extends LookupRepository<Draw, DrawId> {
    * decree, see newSaveKey) makes retries safe: the same key returns the draw already saved.
    */
   create(draw: NewDraw, key: string): Promise<Saved<DrawId>>;
+  /** Admin only. Only a draw still waiting for its acta: one with an acta is refused. */
+  remove(id: DrawId): Promise<void>;
 }
 
 export interface MatchRepository extends LookupRepository<Match, MatchId> {
   /** Admin only. Validated before it is sent. `key`: one per draft (see DrawRepository). */
   create(match: NewMatch, key: string): Promise<Saved<MatchId>>;
+  /** Admin only. Replaces details and sets; number and author stay. Validated before sending. */
+  update(id: MatchId, match: NewMatch): Promise<Saved<MatchId>>;
+  /** Admin only. Its sets go with it; a draw it settled is pending again. */
+  remove(id: MatchId): Promise<void>;
 }
 
 export interface Repositories {

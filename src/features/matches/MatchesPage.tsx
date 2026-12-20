@@ -1,13 +1,22 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { useIsAdmin } from '@/auth';
-import { QUERY, ROUTES } from '@/config/routes';
+import { editMatchHref, QUERY, ROUTES } from '@/config/routes';
 import { copy } from '@/copy/es';
 import { formatLongDate } from '@/copy/format';
-import { combineResources, useClauses, useMatches, usePlaces, usePlayers } from '@/data';
+import {
+  combineResources,
+  useClauses,
+  useMatches,
+  usePlaces,
+  usePlayers,
+  useRepositories,
+} from '@/data';
 import { byNewest, involves } from '@/domain/match';
 import { recordFor } from '@/domain/stats';
-import type { Clause, Match, Place, Player } from '@/domain/types';
+import type { Clause, Match, MatchId, Place, Player } from '@/domain/types';
+import { ButtonLink } from '@/ui/Button';
+import { ConfirmButton } from '@/ui/ConfirmButton';
 import { Chip } from '@/ui/Chip';
 import { PlusIcon } from '@/ui/icons';
 import { Loading } from '@/ui/Loading';
@@ -36,14 +45,38 @@ function summary(all: readonly Match[], shown: readonly Match[], player: Player 
   return copy.matches.summaryPlayer(played, player.name, wins, losses);
 }
 
+/** The admin's controls under an acta: correct it, or annul it (two taps). */
+function AdminActions({
+  match,
+  onRemove,
+}: {
+  match: Match;
+  onRemove: (id: MatchId) => Promise<void>;
+}) {
+  return (
+    <>
+      <ButtonLink to={editMatchHref(match.id)} variant="secondary">
+        {copy.matches.edit}
+      </ButtonLink>
+      <ConfirmButton
+        labels={copy.matches.remove(match.number)}
+        onConfirm={() => onRemove(match.id)}
+      />
+    </>
+  );
+}
+
 function MatchList({
   players,
   matches,
   labels,
+  onRemove,
 }: {
   players: readonly Player[];
   matches: readonly Match[];
   labels: MatchLabels;
+  /** Admin only: without it, cards have no controls. */
+  onRemove: ((id: MatchId) => Promise<void>) | null;
 }) {
   const [params, setParams] = useSearchParams();
   const { hash } = useLocation();
@@ -101,7 +134,10 @@ function MatchList({
         <ol className={styles.list}>
           {shown.map((m) => (
             <li key={m.id}>
-              <MatchCard view={toMatchView(m, labels)} />
+              <MatchCard
+                view={toMatchView(m, labels)}
+                actions={onRemove && <AdminActions match={m} onRemove={onRemove} />}
+              />
             </li>
           ))}
         </ol>
@@ -123,7 +159,23 @@ function ReadyList({
     }),
     [players, places, clauses],
   );
-  return <MatchList players={players} matches={matches} labels={labels} />;
+  const isAdmin = useIsAdmin();
+  const repositories = useRepositories();
+  // Annulled actas leave the list at once (lists aren't reloaded after a write).
+  const [removed, setRemoved] = useState<ReadonlySet<MatchId>>(new Set());
+  const shown = useMemo(() => matches.filter((m) => !removed.has(m.id)), [matches, removed]);
+  const remove = async (id: MatchId) => {
+    await repositories.matches.remove(id);
+    setRemoved((prev) => new Set(prev).add(id));
+  };
+  return (
+    <MatchList
+      players={players}
+      matches={shown}
+      labels={labels}
+      onRemove={isAdmin ? remove : null}
+    />
+  );
 }
 
 export function MatchesPage() {
