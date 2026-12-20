@@ -1,3 +1,4 @@
+import { copy } from '@/copy/es';
 import type { Decree } from '@/domain/draw';
 import { labelsById } from '@/domain/labels';
 import type { ClauseId, PlayerId, Team } from '@/domain/types';
@@ -44,7 +45,7 @@ describe('toDecreeView', () => {
     });
     expect(view.extras).toEqual({ server: 'Ana', sidePick: 'Pareja B', clause: 'Punto de oro' });
     expect(view.timesPlayed).toBe('1 vez');
-    expect(view.modeNote).toBe('El bombo favorece al menos visto.');
+    expect(view.modeNote).toBe(copy.draw.modeNotes.leastPlayed);
   });
 
   it('says «Sin cláusula» when the decree has none', () => {

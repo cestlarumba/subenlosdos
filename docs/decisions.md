@@ -245,3 +245,8 @@ Owner feedback on «A dedo»: sides couldn't be chosen, a mis-tap moved players 
 - **Retries are safe:** each draft or decree carries a random key (`newSaveKey`, built from `getRandomValues` because `randomUUID` needs HTTPS and the phone opens the app over plain http on the LAN). The key becomes the record's id; a second save with it returns the record already saved. A re-rolled decree is a new key.
 - **Every acta has 2 or 3 sets**, checked by a deferred constraint trigger at commit, so even a direct insert can't leave an acta the app can't read.
 - Rejected: two client calls (match, then sets: a failure in between leaves a match without sets); numbering in the client (two phones saving at once would collide).
+
+## 2026-12-20 — «Menos repetidas» is strict
+
+- **Was:** a weighted roll (1 / (times played + 1)), so the least-played pairing only came up some of the time (about 40% with the seed data). **Now:** it always picks the least-played pairing; the roll only breaks ties. Owner feedback: "least repeated is least repeated".
+- Re-rolling in this mode can still change who is A or B, the order inside each pair, sides, serve and clause; the pairing itself changes only among ties. «Al azar» is the mode for any pairing.

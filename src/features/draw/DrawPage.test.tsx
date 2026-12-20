@@ -24,7 +24,10 @@ const lines = (pair: HTMLElement) =>
     .getAllByRole('listitem')
     .map((li) => li.textContent);
 
-/** Rolls of 0 everywhere: first split (Miguel & Ñete vs Álvaro & Maxi), no swaps. */
+/** Times the seed's least-played split (Miguel & Maxi vs Ñete & Álvaro) was played. */
+const LEAST_PLAYED_TIMES = 1;
+
+/** Rolls of 0 everywhere: the first candidate split, no swaps. */
 function fixRandom(value = 0) {
   vi.spyOn(Math, 'random').mockReturnValue(value);
 }
@@ -42,13 +45,13 @@ describe('El Sorteo', () => {
     // Seed has three accepted draws.
     expect(within(card).getByRole('heading', { name: 'DECRETO Nº 4' })).toBeVisible();
     const [pairA, pairB] = await pairs();
-    expect(lines(pairA)).toEqual(['Miguelderecha', 'Ñeterevés']);
-    expect(lines(pairB)).toEqual(['Álvaroderecha', 'Maxirevés']);
+    // «Menos repetidas» takes the seed's least-played split: Miguel & Maxi vs Ñete & Álvaro.
+    expect(lines(pairA)).toEqual(['Miguelderecha', 'Maxirevés']);
+    expect(lines(pairB)).toEqual(['Ñetederecha', 'Álvarorevés']);
     expect(within(card).getByText(copy.draw.server).nextSibling).toHaveTextContent('Miguel');
     expect(within(card).getByText(copy.draw.sidePick).nextSibling).toHaveTextContent('Pareja B');
     expect(within(card).getByText('Punto de oro')).toBeVisible();
-    // Miguel & Ñete vs Álvaro & Maxi was played twice in the seed.
-    expect(screen.getByText('2 veces')).toBeVisible();
+    expect(screen.getByText(copy.draw.times(LEAST_PLAYED_TIMES))).toBeVisible();
   });
 
   it('drops sides and extras when they are switched off', async () => {

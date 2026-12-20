@@ -2,7 +2,7 @@ import { clause, draw, match, sets } from '@/test/fixtures';
 import { sequence } from '@/test/random';
 import {
   clauseOptions,
-  leastPlayedWeight,
+  leastPlayedSplits,
   nextDrawNumber,
   pendingDraws,
   rollDecree,
@@ -69,16 +69,27 @@ describe('splits and timesPlayed', () => {
 });
 
 describe('rollPairing', () => {
-  // ab|cd played 3 times → weights 1/4, 1, 1 (total 2.25): ab|cd only wins rolls below 1/9.
-  const history = [1, 2, 3].map(() => played(['a', 'b'], ['c', 'd']));
+  // ab|cd played 3 times, ac|bd once, ad|bc never.
+  const history = [
+    ...[1, 2, 3].map(() => played(['a', 'b'], ['c', 'd'])),
+    played(['a', 'c'], ['b', 'd']),
+  ];
   const noSwaps = [0.1, 0.1, 0.1];
 
-  it('favours the least-played split', () => {
-    expect(leastPlayedWeight(3)).toBe(0.25);
-    const roll = (r: number) => rollPairing(ids, history, 'leastPlayed', sequence(r, ...noSwaps));
-    expect(roll(0.1)).toEqual(pairing(['a', 'b'], ['c', 'd']));
-    expect(roll(0.12)).toEqual(pairing(['a', 'c'], ['b', 'd']));
-    expect(roll(0.99)).toEqual(pairing(['a', 'd'], ['b', 'c']));
+  it('always takes the least-played split in «Menos repetidas», whatever the roll', () => {
+    for (const r of [0, 0.3, 0.6, 0.99]) {
+      expect(rollPairing(ids, history, 'leastPlayed', sequence(r, ...noSwaps))).toEqual(
+        pairing(['a', 'd'], ['b', 'c']),
+      );
+    }
+  });
+
+  it('lets the roll decide only between splits tied for fewest', () => {
+    const tied = [played(['a', 'b'], ['c', 'd'])]; // ac|bd and ad|bc never played
+    expect(leastPlayedSplits(splits(ids), tied)).toHaveLength(2);
+    const roll = (r: number) => rollPairing(ids, tied, 'leastPlayed', sequence(r, ...noSwaps));
+    expect(roll(0.1)).toEqual(pairing(['a', 'c'], ['b', 'd']));
+    expect(roll(0.9)).toEqual(pairing(['a', 'd'], ['b', 'c']));
   });
 
   it('ignores history in «Al azar»', () => {

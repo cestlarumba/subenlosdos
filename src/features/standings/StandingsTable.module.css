@@ -4,6 +4,8 @@
   border-radius: var(--radius-card);
   /* Seven columns on a 320 px phone: scroll inside the card instead of the page. */
   overflow-x: auto;
+  /* A scroll box in the page's flex column may otherwise shrink to its borders. */
+  flex-shrink: 0;
 }
 
 .table {

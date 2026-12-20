@@ -117,7 +117,7 @@ export const copy = {
     playedLead: 'Este emparejamiento se ha jugado',
     times: (n: number) => plural(n, 'vez', 'veces'),
     modeNotes: {
-      leastPlayed: 'El bombo favorece al menos visto.',
+      leastPlayed: 'Sale el menos visto. Si empatan, decide el bombo.',
       random: 'El bombo no tiene memoria.',
       manual: 'A dedo, como en los viejos tiempos.',
     },
