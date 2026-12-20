@@ -139,3 +139,35 @@ Newest at the bottom. Format: context → decision → why → alternatives reje
 - **Async state:** a small `useResource` hook instead of TanStack Query. Enough for read-only local data; reconsider when Supabase brings caching/refetch needs.
 - **Clauses stored by id** (`golden-point`, …); labels live in copy.
 - Features import only from `@/data` and `@/auth` (their `index.ts`), never from adapters.
+
+  - _A — Vercel + Supabase:_ works fine, but adds a provider and DNS-only (grey-cloud) record juggling for no gain. Vercel Hobby is non-commercial only (fine here, but irrelevant now).
+  - _C — all Cloudflare (Pages + Workers + D1 + Access):_ never pauses, but means hand-writing an API, and Cloudflare Access login is clunky inside an installed PWA (redirect to another domain, sessions max ~1 month).
+
+- **Rejected:** _Magic links_ — on iOS the link opens in Safari, whose storage is separate from the installed PWA, so the app stays logged out.
+
+- **Rejected:** _HCP Terraform_ — extra account, free-tier terms subject to change. _Dashboard click-ops_ — not reproducible.
+
+- **Rejected:** _GitHub MCP server_ — needs PAT/OAuth config and adds many tools to context for no gain here.
+
+- **Rejected:** _Supabase branching_ — paid. _Single project, accept risk_ — cheap but the first bad migration breaks the live app.
+
+- **Rejected:** _release-please_ — versions are cut later than deploys, so live code would be unversioned. _Committed CHANGELOG.md_ — the release bot would need to bypass `main` protection. _git-flow (develop → main)_ — extra long-lived branch; PR previews + staging DB already cover pre-release testing.
+
+  The app shows the version (e.g. `v1.4.0`).
+
+- **Rejected:** _Pages git integration + manual prod migration_ — ordering race. _Migration-first PRs by discipline_ — error-prone.
+
+## 2026-12-20 — Spec assumptions reviewed with the owner
+
+Confirmed: admin = Miguel; no guests; tie-break at 6–6 to 7; standings order; one all-time table; stats computed in the app.
+
+Changed:
+
+- **Third-set format per match**, chosen in Levantar acta (full set or super tie-break), default from config. Why: when court time runs out they play a super tie-break.
+- **Draws are saved** once accepted; re-rolls aren't. The result is recorded later and linked to the draw. A match without a draw is a manual add.
+- **El Sorteo modes:** least played together (default), random, manual pairs. Extras (sides, server, clause) can be rolled or skipped.
+- **Places** (name only) and **clauses** are admin-managed data, not config: JSON now, DB later, admin screen after that. Soft-deleted only, so history keeps its labels. Every match has a date-time and a required place.
+- **Admin role is data** (`players.json` → `profiles.role` + RLS), not changeable from the app.
+- Unfinished matches aren't recorded.
+
+Rejected: saving every re-roll (inflates decree numbers, no use); clauses as a code constant (owner wants to manage them from the app).
