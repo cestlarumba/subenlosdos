@@ -9,6 +9,7 @@ import { labelsById } from '@/domain/labels';
 import { defaultRandom } from '@/domain/random';
 import type { Clause, Draw, Match, Player } from '@/domain/types';
 import { Button } from '@/ui/Button';
+import { Loading } from '@/ui/Loading';
 import { PageHeader } from '@/ui/PageHeader';
 import { DecreeCard } from './DecreeCard';
 import { toDecreeView } from './decreeView';
@@ -110,11 +111,7 @@ export function DrawPage() {
   return (
     <>
       <PageHeader eyebrow={copy.pages.draw.eyebrow} title={copy.pages.draw.title} />
-      {data.status === 'loading' && (
-        <p className={styles.message} role="status">
-          {copy.draw.loading}
-        </p>
-      )}
+      {data.status === 'loading' && <Loading message={copy.draw.loading} />}
       {data.status === 'error' && (
         <p className={styles.message} role="alert">
           {copy.draw.loadError}

@@ -206,3 +206,10 @@ Owner feedback on «A dedo»: sides couldn't be chosen, a mis-tap moved players 
 - **«A dedo» keeps the admin's sides**; with extras on, only the server and the clause are rolled.
 - **Levantar acta uses the same picker** with numbered slots (matches don't store sides). From a decree it is prefilled (right-side player first) and locked.
 - Rejected: tap-a-player-then-a-slot (two taps per player and harder to undo); drag and drop (poor one-handed).
+
+## 2026-12-20 — Loading state (#41)
+
+- **One `ui/Loading`** replaces each screen's plain loading line (and the session check, full screen).
+- **A sand-coloured ball bouncing on a court line**, drawn in inline SVG with CSS keyframes: no image, no animation library, themable through tokens.
+- **Fades in after 200 ms** so fast (local) loads don't flash. **Reduced motion:** the ball rests on the line, nothing moves.
+- Rejected: skeleton screens (more work per screen, little gain while data is local and fast); a spinning emblem (heavy for a loading cue).

@@ -63,22 +63,23 @@ Fonts are self-hosted in the app (not the Google Fonts CDN) so the PWA works off
 
 ## Components
 
-| Component                | Notes                                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------------------- |
-| `TabBar`                 | 4 items, icon + label, current page marked (`aria-current`)                                 |
-| `Button`                 | Variants: primary (navy fill), secondary (navy outline), dashed (add). Full width on mobile |
-| `Card`                   | `surface` + `rule` border, 16 px radius                                                     |
-| `Eyebrow`                | Small uppercase label                                                                       |
-| `ScoreRow` / `MatchCard` | Team names + per-set games; winner row bold with a `club` dot; set winner digits bold       |
-| `Stepper`                | − value + for games (44 px buttons)                                                         |
-| `Chip`                   | Filter chips, pressed state = navy fill                                                     |
-| `Pill`                   | Small tinted label (clauses, badges, streaks)                                               |
-| `StandingsTable`         | Real `<table>`, tabular numbers                                                             |
-| `DuoBar`                 | Pair name + win-rate bar + W–L                                                              |
-| `AwardCard`              | Tinted title pill, serif name, one-line reason                                              |
-| `DecreeCard`             | Double-ruled "official document" card for El Sorteo, signed + `Seal`                        |
-| `Seal`                   | `seal-transparent.webp`, slightly rotated (−8° to −10°)                                     |
-| `Emblem`                 | `logo-transparent.webp` sized by emblem diameter                                            |
+| Component                | Notes                                                                                                 |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `TabBar`                 | 4 items, icon + label, current page marked (`aria-current`)                                           |
+| `Button`                 | Variants: primary (navy fill), secondary (navy outline), dashed (add). Full width on mobile           |
+| `Card`                   | `surface` + `rule` border, 16 px radius                                                               |
+| `Eyebrow`                | Small uppercase label                                                                                 |
+| `ScoreRow` / `MatchCard` | Team names + per-set games; winner row bold with a `club` dot; set winner digits bold                 |
+| `Stepper`                | − value + for games (44 px buttons)                                                                   |
+| `Chip`                   | Filter chips, pressed state = navy fill                                                               |
+| `Pill`                   | Small tinted label (clauses, badges, streaks)                                                         |
+| `StandingsTable`         | Real `<table>`, tabular numbers                                                                       |
+| `DuoBar`                 | Pair name + win-rate bar + W–L                                                                        |
+| `AwardCard`              | Tinted title pill, serif name, one-line reason                                                        |
+| `DecreeCard`             | Double-ruled "official document" card for El Sorteo, signed + `Seal`                                  |
+| `Seal`                   | `seal-transparent.webp`, slightly rotated (−8° to −10°)                                               |
+| `Loading`                | Sand ball bouncing on a court line + italic message; fades in after 200 ms; still with reduced motion |
+| `Emblem`                 | `logo-transparent.webp` sized by emblem diameter                                                      |
 
 ## Voice (copy)
 

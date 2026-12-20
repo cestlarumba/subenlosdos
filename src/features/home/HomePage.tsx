@@ -17,6 +17,7 @@ import { ButtonLink } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Emblem } from '@/ui/Emblem';
 import { DiceIcon } from '@/ui/icons';
+import { Loading } from '@/ui/Loading';
 import { Pill } from '@/ui/Pill';
 import { greetingName, toPendingDrawView, winkFor } from './homeView';
 import { MiniTable } from './MiniTable';
@@ -149,11 +150,7 @@ export function HomePage() {
         <h1 className={styles.greeting}>{copy.home.greeting(greetingName(userId, players))}</h1>
       </header>
 
-      {data.status === 'loading' && (
-        <p className={styles.message} role="status">
-          {copy.home.loading}
-        </p>
-      )}
+      {data.status === 'loading' && <Loading message={copy.home.loading} />}
       {data.status === 'error' && (
         <p className={styles.message} role="alert">
           {copy.home.loadError}
