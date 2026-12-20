@@ -56,6 +56,7 @@ Config objects are typed and `as const`. Nothing outside `config/` reads `import
 ## React
 
 - Function components, named exports, one main component per file; tiny private subcomponents may share the file.
+- Combine class names with `cx()` (`src/ui/cx.ts`); CSS Module lookups are `string | undefined` under strict index access.
 - CSS Modules (`Component.module.css`) using tokens only — no raw hex values or px font sizes outside `tokens.css`.
 - Semantic HTML first: real `<button>`, `<a>`, `<table>`, `<label>`. Touch targets ≥ 44 px. Visible focus.
 - State lives as low as possible; server/data state through the data hooks.

@@ -1,0 +1,9 @@
+.message {
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--color-rule-strong);
+  border-radius: var(--radius-card);
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--color-ink-soft);
+  text-align: center;
+}
