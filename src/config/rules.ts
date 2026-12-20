@@ -32,3 +32,15 @@ export type ScoringRules = typeof SCORING;
  */
 export const STANDINGS_ORDER = ['winRate', 'wins', 'gamesDiff', 'setsDiff', 'name'] as const;
 export type StandingsKey = (typeof STANDINGS_ORDER)[number];
+
+/** Minimums before an award is shown (docs/spec.md §4 Distinciones del club). */
+export const AWARD_THRESHOLDS = {
+  /** «Química de club»: best duo needs at least this many matches together. */
+  bestDuoMinPlayed: 2,
+  /** «Pareja maldita»: worst duo needs at least this many matches together. */
+  worstDuoMinPlayed: 1,
+  /** «Rey del tercer set»: at least this many deciding sets won. */
+  deciderKingMinWon: 1,
+  /** «Cañas pendientes»: current losing streak of at least this length. */
+  losingStreakMin: 2,
+} as const;

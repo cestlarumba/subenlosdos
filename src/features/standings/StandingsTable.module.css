@@ -1,0 +1,83 @@
+.wrap {
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  /* Seven columns on a 320 px phone: scroll inside the card instead of the page. */
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-small);
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-1);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.table thead th {
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.table tbody tr + tr > * {
+  border-top: 1px solid var(--color-rule-faint);
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: var(--space-3);
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: var(--space-3);
+}
+
+.position {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.table .name {
+  text-align: left;
+  font-weight: 700;
+  font-size: var(--text-body);
+}
+
+.table thead .name {
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+}
+
+.strong {
+  font-weight: 700;
+}
+
+.streak {
+  display: inline-block;
+  min-width: 2.25rem;
+  padding: 2px var(--space-1);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-caption);
+  font-weight: 700;
+}
+
+.streakWin {
+  background: var(--color-club);
+  color: var(--color-paper);
+}
+
+.streakLoss {
+  background: var(--color-sand-soft);
+  color: var(--color-ink);
+}

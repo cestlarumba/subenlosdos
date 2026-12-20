@@ -81,6 +81,62 @@ export const copy = {
     tiebreak: (first: number, second: number) => `tie-break ${String(first)}–${String(second)}`,
     tiebreakLabel: 'Puntos del tie-break',
   },
+  standings: {
+    tableCaption: 'Clasificación de socios',
+    columns: {
+      position: 'Pos.',
+      player: 'Socio',
+      winRate: '%',
+      record: 'G–P',
+      sets: 'Sets',
+      games: 'Juegos',
+      streak: 'Racha',
+    },
+    columnLabels: {
+      position: 'Posición',
+      winRate: 'Porcentaje de victorias',
+      record: 'Ganados y perdidos',
+      sets: 'Sets ganados y perdidos',
+      games: 'Diferencia de juegos',
+      streak: 'Racha actual',
+    },
+    streak: (kind: 'win' | 'loss', length: number) =>
+      `${kind === 'win' ? 'G' : 'P'}${String(length)}`,
+    streakSpoken: (kind: 'win' | 'loss', length: number) =>
+      `${plural(length, kind === 'win' ? 'victoria' : 'derrota', kind === 'win' ? 'victorias' : 'derrotas')} seguidas`,
+    noStreak: '—',
+    duosTitle: 'Parejas',
+    duoRecord: (wins: number, losses: number) => `${String(wins)}–${String(losses)}`,
+    duoUnplayed: 'Sin estrenar',
+    awardsTitle: 'Distinciones del club',
+    empty: 'Aún no hay actas. La clasificación empieza con la primera.',
+    loading: 'Consultando la clasificación…',
+    loadError: 'No se pudo cargar la clasificación.',
+  },
+  awards: {
+    'best-duo': {
+      title: 'Química de club',
+      reason: (wins: number, losses: number) =>
+        `La pareja que más gana: ${String(wins)}–${String(losses)}.`,
+    },
+    'decider-king': {
+      title: 'Rey del tercer set',
+      reason: (won: number, played: number) =>
+        won === played
+          ? `${plural(played, 'tercer set', 'terceros sets')}, ${plural(won, 'victoria', 'victorias')}. Nervios de acero.`
+          : `${plural(won, 'tercer set ganado', 'terceros sets ganados')} de ${String(played)}. Nervios de acero.`,
+    },
+    'worst-duo': {
+      title: 'Pareja maldita',
+      reason: (wins: number, losses: number) =>
+        `${String(wins)}–${String(losses)} juntos. La Junta no lo olvida.`,
+    },
+    'losing-streak': {
+      title: 'Cañas pendientes',
+      reason: (length: number) =>
+        `${plural(length, 'acta seguida', 'actas seguidas')} perdiendo. La ronda es suya.`,
+    },
+  },
   pwa: {
     updateAvailable: 'Hay una versión nueva del club.',
     updateAction: 'Actualizar',
