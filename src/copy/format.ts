@@ -1,8 +1,11 @@
-/** Locale-aware formatting for display. Dates arrive as `YYYY-MM-DD` (no time zone). */
+/**
+ * Locale-aware formatting for display. Dates arrive as local `YYYY-MM-DD` or
+ * `YYYY-MM-DDTHH:mm` (no time zone, docs/spec.md §2), so nothing shifts across zones.
+ */
 import { LOCALE } from './es';
 
 function localDate(isoDate: string): Date {
-  const [year = 0, month = 1, day = 1] = isoDate.split('-').map(Number);
+  const [year = 0, month = 1, day = 1] = isoDate.slice(0, 10).split('-').map(Number);
   return new Date(year, month - 1, day);
 }
 
@@ -26,6 +29,11 @@ export function formatShortDate(isoDate: string): string {
 /** «17 de diciembre» */
 export function formatLongDate(isoDate: string): string {
   return longFormat.format(localDate(isoDate));
+}
+
+/** «19:30» from a local date-time (24-hour, as written). */
+export function formatTime(localDateTime: string): string {
+  return localDateTime.slice(11, 16);
 }
 
 /** «67 %» from a 0–1 rate. */

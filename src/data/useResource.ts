@@ -9,12 +9,19 @@ type Settled<T> = Exclude<Resource<T>, { status: 'loading' }>;
 
 const LOADING = { status: 'loading' } as const;
 
-/** Combines two resources: error if either failed, loading until both are ready. */
-export function combineResources<A, B>(a: Resource<A>, b: Resource<B>): Resource<[A, B]> {
-  if (a.status === 'error') return a;
-  if (b.status === 'error') return b;
-  if (a.status === 'loading' || b.status === 'loading') return LOADING;
-  return { status: 'ready', data: [a.data, b.data] };
+type DataOf<R extends readonly Resource<unknown>[]> = {
+  -readonly [K in keyof R]: R[K] extends Resource<infer T> ? T : never;
+};
+
+/** Combines resources: error if any failed, loading until all are ready. */
+export function combineResources<const R extends readonly Resource<unknown>[]>(
+  ...resources: R
+): Resource<DataOf<R>> {
+  const failed = resources.find((r) => r.status === 'error');
+  if (failed) return failed;
+  if (resources.some((r) => r.status === 'loading')) return LOADING;
+  const data = resources.map((r) => (r.status === 'ready' ? r.data : undefined));
+  return { status: 'ready', data: data as DataOf<R> };
 }
 
 /**

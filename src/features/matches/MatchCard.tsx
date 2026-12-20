@@ -38,8 +38,9 @@ export function MatchCard({ view }: { view: MatchView }) {
         <h2 id={`${view.id}-title`} className={styles.title}>
           {view.title}
         </h2>
-        <span className={styles.date}>{view.date}</span>
+        <span className={styles.date}>{view.when}</span>
       </header>
+      <p className={styles.place}>{view.place}</p>
 
       <p className="visually-hidden">{view.spoken}</p>
       <div className={styles.scores} aria-hidden="true">

@@ -1,0 +1,49 @@
+{
+  "draws": [
+    {
+      "id": "d-0001",
+      "number": 1,
+      "mode": "leastPlayed",
+      "teamA": ["p-nete", "p-alvaro"],
+      "teamB": ["p-miguel", "p-maxi"],
+      "extras": {
+        "driveA": "p-alvaro",
+        "driveB": "p-maxi",
+        "server": "p-nete",
+        "clauseId": null
+      },
+      "createdBy": "p-miguel",
+      "createdAt": "2026-12-13T19:05:00Z"
+    },
+    {
+      "id": "d-0002",
+      "number": 2,
+      "mode": "leastPlayed",
+      "teamA": ["p-miguel", "p-alvaro"],
+      "teamB": ["p-nete", "p-maxi"],
+      "extras": {
+        "driveA": "p-miguel",
+        "driveB": "p-nete",
+        "server": "p-maxi",
+        "clauseId": "c-golden-point"
+      },
+      "createdBy": "p-miguel",
+      "createdAt": "2026-12-17T19:10:00Z"
+    },
+    {
+      "id": "d-0003",
+      "number": 3,
+      "mode": "random",
+      "teamA": ["p-miguel", "p-nete"],
+      "teamB": ["p-alvaro", "p-maxi"],
+      "extras": {
+        "driveA": "p-nete",
+        "driveB": "p-alvaro",
+        "server": "p-miguel",
+        "clauseId": "c-loser-pays"
+      },
+      "createdBy": "p-miguel",
+      "createdAt": "2026-12-19T18:30:00Z"
+    }
+  ]
+}

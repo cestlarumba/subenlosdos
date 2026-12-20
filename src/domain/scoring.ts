@@ -1,8 +1,8 @@
 /**
- * Padel scoring rules as pure functions (docs/spec.md §3). Rules come in as a parameter
- * (default: src/config/rules.ts) so tests and future formats don't touch this code.
+ * Padel scoring rules as pure functions (docs/spec.md §3). Each match has its own third-set
+ * format; the numeric rules come in as a parameter (default: src/config/rules.ts).
  */
-import { SCORING, type ScoringRules } from '@/config/rules';
+import { SCORING, type MatchFormat, type ScoringRules } from '@/config/rules';
 import type { SetScore, Tiebreak } from './types';
 
 export type Side = 'A' | 'B';
@@ -57,16 +57,33 @@ function superTiebreakSet(set: SetScore, rules: ScoringRules): SetResult {
   return winner === setWinner ? { valid: true, winner } : { valid: false };
 }
 
+/** True for the deciding set when the match plays it as a super tie-break. */
+export function isSuperTiebreakSet(
+  index: number,
+  format: MatchFormat,
+  rules: ScoringRules = SCORING,
+): boolean {
+  return format === 'superTiebreak' && index === rules.setsToWin * 2 - 2;
+}
+
 /** Validates one set. `index` is 0-based; the deciding set may use a different format. */
-export function setResult(set: SetScore, index: number, rules: ScoringRules = SCORING): SetResult {
-  const isDecider = index === rules.setsToWin * 2 - 2;
-  return isDecider && rules.thirdSet === 'superTiebreak'
+export function setResult(
+  set: SetScore,
+  index: number,
+  format: MatchFormat,
+  rules: ScoringRules = SCORING,
+): SetResult {
+  return isSuperTiebreakSet(index, format, rules)
     ? superTiebreakSet(set, rules)
     : regularSet(set, rules);
 }
 
 /** Derives the match outcome from its sets. The winner is never stored (docs/spec.md §2). */
-export function matchResult(sets: readonly SetScore[], rules: ScoringRules = SCORING): MatchResult {
+export function matchResult(
+  sets: readonly SetScore[],
+  format: MatchFormat,
+  rules: ScoringRules = SCORING,
+): MatchResult {
   if (sets.length === 0) return { status: 'invalid', reason: 'no-sets' };
   if (sets.length > rules.setsToWin * 2 - 1) return { status: 'invalid', reason: 'too-many-sets' };
 
@@ -76,7 +93,7 @@ export function matchResult(sets: readonly SetScore[], rules: ScoringRules = SCO
     if (setsA === rules.setsToWin || setsB === rules.setsToWin) {
       return { status: 'invalid', reason: 'set-after-decided' };
     }
-    const result = setResult(set, index, rules);
+    const result = setResult(set, index, format, rules);
     if (!result.valid) return { status: 'invalid', reason: 'invalid-set' };
     if (result.winner === 'A') setsA += 1;
     else setsB += 1;

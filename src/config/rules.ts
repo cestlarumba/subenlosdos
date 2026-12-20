@@ -3,13 +3,20 @@
  * Labels for these ids live in src/copy/es.ts.
  */
 
-/** Special clauses El Sorteo can decree; stored on the match by id. */
-export const CLAUSE_IDS = ['golden-point', 'loser-pays', 'none', 'b-starts-1-0'] as const;
-export type ClauseId = (typeof CLAUSE_IDS)[number];
+/**
+ * Third-set formats, chosen per match (docs/spec.md §3). A super tie-break is stored as a
+ * 1–0 set with tie-break points.
+ */
+export const MATCH_FORMATS = ['full', 'superTiebreak'] as const;
+export type MatchFormat = (typeof MATCH_FORMATS)[number];
 
-export function isClauseId(value: unknown): value is ClauseId {
-  return CLAUSE_IDS.some((id) => id === value);
-}
+/** How El Sorteo forms the pairs (docs/spec.md §4 El Sorteo). */
+export const DRAW_MODES = ['leastPlayed', 'random', 'manual'] as const;
+export type DrawMode = (typeof DRAW_MODES)[number];
+
+export const DRAW = {
+  defaultMode: 'leastPlayed' as DrawMode,
+} as const;
 
 /** Scoring (docs/spec.md §3). */
 export const SCORING = {
@@ -18,8 +25,8 @@ export const SCORING = {
   gamesPerSet: 6,
   /** Points to win a tie-break at 6–6 (margin 2). */
   tiebreakPoints: 7,
-  /** Format of a deciding third set: a full set, or a super tie-break stored as 1–0. */
-  thirdSet: 'full' as 'full' | 'superTiebreak',
+  /** Format preselected in Levantar acta; each match stores its own. */
+  defaultFormat: 'full' as MatchFormat,
   /** Points to win a super tie-break (margin 2). */
   superTiebreakPoints: 10,
 } as const;

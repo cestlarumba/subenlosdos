@@ -4,15 +4,15 @@ import { useIsAdmin } from '@/auth';
 import { ROUTES } from '@/config/routes';
 import { copy } from '@/copy/es';
 import { formatLongDate } from '@/copy/format';
-import { combineResources, useMatches, usePlayers } from '@/data';
+import { combineResources, useClauses, useMatches, usePlaces, usePlayers } from '@/data';
 import { byNewest, involves } from '@/domain/match';
 import { recordFor } from '@/domain/stats';
-import type { Match, Player } from '@/domain/types';
+import type { Clause, Match, Place, Player } from '@/domain/types';
 import { Chip } from '@/ui/Chip';
 import { PlusIcon } from '@/ui/icons';
 import { PageHeader } from '@/ui/PageHeader';
 import { MatchCard } from './MatchCard';
-import { namesById, toMatchView } from './matchView';
+import { labelsById, type MatchLabels, toMatchView } from './matchView';
 import styles from './MatchesPage.module.css';
 
 /** Query parameter holding the filtered player id (shareable, survives reloads). */
@@ -40,9 +40,11 @@ function summary(all: readonly Match[], shown: readonly Match[], player: Player 
 function MatchList({
   players,
   matches,
+  labels,
 }: {
   players: readonly Player[];
   matches: readonly Match[];
+  labels: MatchLabels;
 }) {
   const [params, setParams] = useSearchParams();
   const { hash } = useLocation();
@@ -57,7 +59,6 @@ function MatchList({
   const selected = players.find((p) => p.id === params.get(PLAYER_PARAM)) ?? null;
 
   const sorted = useMemo(() => [...matches].sort(byNewest), [matches]);
-  const names = useMemo(() => namesById(players), [players]);
   const shown = selected ? sorted.filter((m) => involves(m, selected.id)) : sorted;
 
   const select = (player: Player | null) => {
@@ -101,7 +102,7 @@ function MatchList({
         <ol className={styles.list}>
           {shown.map((m) => (
             <li key={m.id}>
-              <MatchCard view={toMatchView(m, names)} />
+              <MatchCard view={toMatchView(m, labels)} />
             </li>
           ))}
         </ol>
@@ -110,9 +111,25 @@ function MatchList({
   );
 }
 
+function ReadyList({
+  data: [players, matches, places, clauses],
+}: {
+  data: readonly [readonly Player[], readonly Match[], readonly Place[], readonly Clause[]];
+}) {
+  const labels = useMemo(
+    () => ({
+      players: labelsById(players),
+      places: labelsById(places),
+      clauses: labelsById(clauses),
+    }),
+    [players, places, clauses],
+  );
+  return <MatchList players={players} matches={matches} labels={labels} />;
+}
+
 export function MatchesPage() {
   const isAdmin = useIsAdmin();
-  const data = combineResources(usePlayers(), useMatches());
+  const data = combineResources(usePlayers(), useMatches(), usePlaces(), useClauses());
 
   return (
     <>
@@ -137,7 +154,7 @@ export function MatchesPage() {
           {copy.matches.loadError}
         </p>
       )}
-      {data.status === 'ready' && <MatchList players={data.data[0]} matches={data.data[1]} />}
+      {data.status === 'ready' && <ReadyList data={data.data} />}
     </>
   );
 }

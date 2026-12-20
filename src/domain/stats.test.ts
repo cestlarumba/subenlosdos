@@ -1,4 +1,3 @@
-import { SCORING } from '@/config/rules';
 import { match, player, sets } from '@/test/fixtures';
 import { gamesOf } from './match';
 import { duoRecords, playerRecord, recordFor, standings } from './stats';
@@ -118,9 +117,9 @@ describe('super tie-break decider', () => {
       ['a', 'b'],
       ['c', 'd'],
       [...sets([6, 4], [4, 6]), { gamesA: 1, gamesB: 0, tiebreak: { pointsA: 10, pointsB: 8 } }],
+      { format: 'superTiebreak' },
     );
-    const rules = { ...SCORING, thirdSet: 'superTiebreak' as const };
-    expect(gamesOf(m, 'A', rules)).toBe(10);
-    expect(gamesOf(m, 'B', rules)).toBe(10);
+    expect(gamesOf(m, 'A')).toBe(10);
+    expect(gamesOf(m, 'B')).toBe(10);
   });
 });

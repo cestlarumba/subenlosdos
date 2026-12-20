@@ -24,6 +24,7 @@ What the app does and the rules it follows. Look and feel: [`design.md`](design.
 | Set    | `gamesA`, `gamesB`, `tiebreak` (nullable `{ pointsA, pointsB }`)                                                                                                                                                                                                      |
 
 - Winner is **derived** from sets, never stored separately.
+- `playedAt` is local wall-clock time (`YYYY-MM-DDTHH:mm`, no time zone): everyone plays in one place, so nothing shifts across zones.
 - A draw is **pending** while no match points to it (derived, not stored). A match without a draw is a manual add.
 - **Places and clauses are data**, managed by the admin: JSON files now, database tables later, an admin screen in the app after that. They are never deleted, only made inactive, so old matches keep showing them.
 - **Local phase (now):** data is read from JSON files in `data/` through a repository layer; the app cannot write yet. The local-database step (owner, later) adds writes. Supabase replaces the adapter later; screens don't change.
@@ -65,7 +66,7 @@ All values below live in the rules config.
   - **A dedo** (manual): the admin chooses the pairs.
 - **Extras on or off:** the extras can be rolled or skipped entirely. The switch is available in every mode.
 - Server: random among the 4. The pair that does **not** serve picks the side.
-- Clause: random from the **active clauses** (data, equal odds). Seed list: «Punto de oro», «El que pierde paga», «Sin cláusula», «Empieza 1–0 la B».
+- Clause: random, equal odds, among the **active clauses** (data) plus «Sin cláusula» (no clause, stored as `null`). Seed list: «Punto de oro», «El que pierde paga», «Empieza 1–0 la B».
 - Shows how many times this pairing has been played.
 - «Volver a sortear» re-rolls. Re-rolls are **not saved**.
 - «Aceptar sorteo» (admin) **saves the draw** with the next decree number. Its result can be recorded later: «Levantar acta con este sorteo» opens Levantar acta prefilled, now or from the pending draw.
