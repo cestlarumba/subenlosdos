@@ -80,6 +80,10 @@ export function createSupabaseRepositories(getClient: () => ClubClient): Reposit
   return clubRepositories(load, {
     createMatch: async (input, key) => {
       const club = await load();
+      // A retry of a save that already landed: answer with it (validating again would trip
+      // over the saved acta itself, e.g. "draw already settled").
+      const already = club.matches.find((m) => m.id === key);
+      if (already) return { id: already.id, number: already.number };
       // Same rules as on read: catch mistakes here, with a clear message, before the round trip.
       parseNewMatch(club, input, validationMeta(club, 'match'));
       const data = await call(getClient(), 'record_match', {
@@ -90,6 +94,8 @@ export function createSupabaseRepositories(getClient: () => ClubClient): Reposit
     },
     createDraw: async (input, key) => {
       const club = await load();
+      const already = club.draws.find((d) => d.id === key);
+      if (already) return { id: already.id, number: already.number };
       parseNewDraw(club, input, validationMeta(club, 'draw'));
       const data = await call(getClient(), 'accept_draw', {
         key,

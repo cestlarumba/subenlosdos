@@ -67,6 +67,10 @@ declare
   saved_id text;
   saved_number integer;
 begin
+  -- Admins only, before anything else (the retry shortcut below must not answer members).
+  if not public.is_admin() then
+    raise exception 'only the admin records actas' using errcode = '42501';
+  end if;
   -- Serialise numbering (two saves at once can't both take the same acta nº).
   perform pg_advisory_xact_lock(hashtext('public.matches.number'));
 
@@ -120,6 +124,9 @@ declare
   saved_id text;
   saved_number integer;
 begin
+  if not public.is_admin() then
+    raise exception 'only the admin accepts draws' using errcode = '42501';
+  end if;
   perform pg_advisory_xact_lock(hashtext('public.draws.number'));
 
   select id, number into saved_id, saved_number from public.draws where id = key;

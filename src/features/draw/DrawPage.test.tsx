@@ -117,7 +117,7 @@ describe('El Sorteo', () => {
     );
   });
 
-  it('retrying after a lost reply does not save the decree twice', async () => {
+  it('retrying the same decree after an error never saves it twice', async () => {
     fixRandom();
     const local = createLocalRepositories();
     let replies = 0;
@@ -138,9 +138,11 @@ describe('El Sorteo', () => {
     await decree();
     await userEvent.click(screen.getByRole('button', { name: copy.draw.accept }));
     expect(await screen.findByRole('alert')).toHaveTextContent(copy.draw.acceptError);
+    // Same decree, same key: the retry returns the draw saved the first time.
     await userEvent.click(screen.getByRole('button', { name: copy.draw.accept }));
 
     expect(await screen.findByRole('heading', { name: copy.draw.accepted(4) })).toBeVisible();
+    expect(replies).toBe(2);
     expect((await local.draws.list()).map((d) => d.number)).toEqual([1, 2, 3, 4]);
   });
 

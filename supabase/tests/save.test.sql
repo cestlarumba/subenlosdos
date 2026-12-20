@@ -1,6 +1,6 @@
 -- record_match / accept_draw (migration save_functions). `npm run db:test`.
 begin;
-select plan(13);
+select plan(14);
 
 create temporary table payload (match jsonb, draw jsonb);
 grant select on payload to authenticated;
@@ -26,6 +26,9 @@ select throws_ok(
 select throws_ok(
   $$select public.accept_draw('k-member', draw) from payload$$, '42501', null,
   'member: cannot accept a draw');
+select throws_ok(
+  $$select public.record_match('m-0005', match) from payload$$, '42501', null,
+  'member: no "already saved" answer for an existing id');
 reset role;
 
 -- Admin: Miguel

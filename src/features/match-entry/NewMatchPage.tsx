@@ -68,8 +68,9 @@ function MatchSaved({ saved }: { saved: Saved<MatchId> }) {
 function MatchForm({ players, matches, places, clauses, draws }: FormData) {
   const repositories = useRepositories();
   const [save, setSave] = useState<SaveState>({ status: 'editing' });
-  // One key per draft: a retry after a lost reply can't save the acta twice.
-  const [saveKey] = useState(newSaveKey);
+  // One key per draft: a retry after a lost reply can't save the acta twice. If the admin
+  // edits after a failure, it's a different acta: new key, so the edit isn't swallowed.
+  const [saveKey, setSaveKey] = useState(newSaveKey);
   const [params] = useSearchParams();
   const pending = useMemo(() => pendingDraws(draws, matches), [draws, matches]);
   const [draft, dispatchDraft] = useReducer(draftReducer, undefined, (): MatchDraft => {
@@ -79,7 +80,10 @@ function MatchForm({ players, matches, places, clauses, draws }: FormData) {
   });
   // Any edit clears a failed save's message, so the form says again what is missing.
   const dispatch = (action: DraftAction) => {
-    if (save.status === 'failed') setSave({ status: 'editing' });
+    if (save.status === 'failed') {
+      setSave({ status: 'editing' });
+      setSaveKey(newSaveKey());
+    }
     dispatchDraft(action);
   };
   const [number] = useState(() => nextMatchNumber(matches));

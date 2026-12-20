@@ -110,6 +110,14 @@ describe('createSupabaseRepositories', () => {
       ]);
     });
 
+    it('answers a retry whose first save landed, without validating or saving again', async () => {
+      const fake = fakeSupabase({ tables });
+      const repos = createSupabaseRepositories(() => fake.client);
+      // m-1 already exists: a retry with its key returns it, even though it's "already used".
+      expect(await repos.matches.create(newMatch, 'm-1')).toEqual({ id: 'm-1', number: 1 });
+      expect(fake.calls.rpc).toEqual([]);
+    });
+
     it('rejects an unfinished score before calling the database', async () => {
       const fake = fakeSupabase({ tables });
       const repos = createSupabaseRepositories(() => fake.client);
