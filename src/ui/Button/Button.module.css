@@ -28,3 +28,18 @@
   background: transparent;
   color: var(--color-ink-soft);
 }
+
+/* A link styled as a button: centre its content like the native element does. */
+.link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  text-decoration: none;
+}
+
+/* Main call to action on a screen (design.md: 56 px). */
+.large {
+  min-height: var(--touch-primary);
+  font-size: var(--text-large);
+}

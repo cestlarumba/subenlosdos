@@ -4,6 +4,9 @@ import { ROUTES } from '@/config/routes';
 import { copy } from '@/copy/es';
 import { renderRoute, stubAuth } from '@/test/renderRoute';
 
+/** Inicio's heading; the stub session isn't linked to a player. */
+const homeGreeting = copy.home.greeting(copy.home.fallbackName);
+
 describe('app routes', () => {
   it('sends signed-out visitors to the login screen and back where they were going', async () => {
     const router = renderRoute(ROUTES.standings, { auth: stubAuth(null) });
@@ -56,20 +59,18 @@ describe('app routes', () => {
 
   it('sends members away from admin-only screens', async () => {
     const router = renderRoute(ROUTES.newMatch, { auth: stubAuth('member') });
-    expect(
-      await screen.findByRole('heading', { level: 1, name: copy.pages.home.title }),
-    ).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: homeGreeting })).toBeVisible();
     expect(router.state.location.pathname).toBe(ROUTES.home);
   });
 
   it('redirects unknown URLs home', async () => {
     const router = renderRoute('/no-existe');
-    await screen.findByRole('heading', { level: 1, name: copy.pages.home.title });
+    await screen.findByRole('heading', { level: 1, name: homeGreeting });
     expect(router.state.location.pathname).toBe(ROUTES.home);
   });
 
-  it('shows the match count on the home placeholder through the data layer', async () => {
+  it('shows the empty-book line on Inicio when there are no matches', async () => {
     renderRoute(ROUTES.home);
-    expect(await screen.findByText(copy.placeholder.body)).toBeVisible();
+    expect(await screen.findByText(copy.home.empty)).toBeVisible();
   });
 });

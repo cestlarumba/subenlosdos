@@ -17,6 +17,11 @@ const shortFormat = new Intl.DateTimeFormat(LOCALE, {
   month: 'short',
 });
 const longFormat = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long' });
+const weekdayFormat = new Intl.DateTimeFormat(LOCALE, {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
 
 /** «Jue 17 dic» */
 export function formatShortDate(isoDate: string): string {
@@ -42,6 +47,11 @@ const ROMAN_MONTHS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X
 export function formatDecreeDate(date: Date): string {
   const month = ROMAN_MONTHS[date.getMonth()] ?? '';
   return `${String(date.getDate())} · ${month} · ${String(date.getFullYear())}`;
+}
+
+/** «Domingo, 20 de diciembre» */
+export function formatWeekdayDate(date: Date): string {
+  return capitalize(weekdayFormat.format(date));
 }
 
 /** «67 %» from a 0–1 rate. */

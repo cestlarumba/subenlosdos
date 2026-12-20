@@ -2,10 +2,10 @@ import type { ButtonHTMLAttributes } from 'react';
 import { cx } from '../cx';
 import styles from './Button.module.css';
 
-type Variant = 'primary' | 'secondary' | 'quiet';
+export type ButtonVariant = 'primary' | 'secondary' | 'quiet';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: Variant;
+  variant?: ButtonVariant;
 }
 
 export function Button({ variant = 'primary', className, type = 'button', ...props }: ButtonProps) {
