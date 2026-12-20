@@ -3,6 +3,7 @@
  * in as a parameter so every outcome is reproducible in tests.
  */
 import { DRAW, PLAYERS_PER_MATCH, type DrawMode } from '@/config/rules';
+import { lineupPairing, type Lineup } from './lineup';
 import { pick, shuffled, weightedPick, type Random } from './random';
 import type { Clause, ClauseId, Draw, DrawExtras, Match, PlayerId, Team } from './types';
 
@@ -79,31 +80,19 @@ export function clauseOptions(clauses: readonly Clause[]): (ClauseId | null)[] {
   return DRAW.noClauseOption || active.length === 0 ? [...active, null] : active;
 }
 
+/** Rolls the extras. Sides chosen by hand («A dedo») are kept; only the rest is random. */
 export function rollExtras(
   { teamA, teamB }: Pairing,
   clauses: readonly Clause[],
   random: Random,
+  sides?: Pick<DrawExtras, 'driveA' | 'driveB'>,
 ): DrawExtras {
   return {
-    driveA: pick(teamA, random),
-    driveB: pick(teamB, random),
+    driveA: sides?.driveA ?? pick(teamA, random),
+    driveB: sides?.driveB ?? pick(teamB, random),
     server: pick([...teamA, ...teamB], random),
     clauseId: pick(clauseOptions(clauses), random),
   };
-}
-
-/** Pairs from a hand-picked Pareja A, once two players are chosen; the rest are Pareja B. */
-export function pairingFromChoice(players: readonly PlayerId[], chosen: readonly PlayerId[]) {
-  if (chosen.length !== 2) return null;
-  const rest = players.filter((id) => !chosen.includes(id));
-  const pairing: Pairing = { teamA: chosen as unknown as Team, teamB: rest as unknown as Team };
-  return pairing;
-}
-
-/** Toggles a player in a hand-picked Pareja A, keeping at most two (the newest two). */
-export function toggleChoice(chosen: readonly PlayerId[], id: PlayerId): PlayerId[] {
-  if (chosen.includes(id)) return chosen.filter((c) => c !== id);
-  return [...chosen, id].slice(-2);
 }
 
 /** The pair that doesn't serve picks the side. */
@@ -116,22 +105,23 @@ export interface DecreeInput {
   readonly clauses: readonly Clause[];
   readonly mode: DrawMode;
   readonly withExtras: boolean;
-  /** Required for «A dedo»: the pairs the admin chose. */
-  readonly manualPairing?: Pairing;
+  /** Required for «A dedo»: who the admin put where (pairs and sides). */
+  readonly manualLineup?: Lineup;
 }
 
 export function rollDecree(input: DecreeInput, random: Random): Decree {
-  const { mode, manualPairing } = input;
-  let pairing: Pairing;
+  const { mode, withExtras, clauses } = input;
   if (mode === 'manual') {
-    if (!manualPairing) throw new Error('A dedo needs the chosen pairs');
-    pairing = manualPairing;
-  } else {
-    pairing = rollPairing(input.players, input.matches, mode, random);
+    const pairing = input.manualLineup && lineupPairing(input.manualLineup);
+    if (!pairing) throw new Error('A dedo needs the chosen pairs');
+    // Lineups list the right-side player first.
+    const sides = { driveA: pairing.teamA[0], driveB: pairing.teamB[0] };
+    return {
+      mode,
+      ...pairing,
+      extras: withExtras ? rollExtras(pairing, clauses, random, sides) : null,
+    };
   }
-  return {
-    mode,
-    ...pairing,
-    extras: input.withExtras ? rollExtras(pairing, input.clauses, random) : null,
-  };
+  const pairing = rollPairing(input.players, input.matches, mode, random);
+  return { mode, ...pairing, extras: withExtras ? rollExtras(pairing, clauses, random) : null };
 }

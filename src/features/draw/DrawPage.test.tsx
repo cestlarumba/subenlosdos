@@ -80,14 +80,25 @@ describe('El Sorteo', () => {
     expect(screen.getByText(copy.draw.manualPrompt)).toBeVisible();
     expect(screen.getByRole('button', { name: copy.draw.reroll })).toBeDisabled();
 
-    const picker = screen.getByRole('group', { name: copy.draw.manualLabel });
-    await userEvent.click(within(picker).getByRole('button', { name: 'Miguel' }));
-    await userEvent.click(within(picker).getByRole('button', { name: 'Maxi' }));
+    const slot = (pair: 'A' | 'B', side: 'drive' | 'backhand') =>
+      screen.getByRole('combobox', {
+        name: copy.lineup.slotLabel(copy.draw.pairs[pair], copy.lineup.sides[side]),
+      });
+    await userEvent.selectOptions(slot('A', 'drive'), 'Maxi');
+    await userEvent.selectOptions(slot('A', 'backhand'), 'Miguel');
+    await userEvent.selectOptions(slot('B', 'drive'), 'Ñete');
+    expect(screen.getByText(copy.draw.manualIncomplete)).toBeVisible();
+    await userEvent.selectOptions(slot('B', 'backhand'), 'Álvaro');
     await userEvent.click(screen.getByRole('button', { name: copy.draw.reroll }));
 
-    const [pairA] = await pairs();
-    expect(within(pairA).getByText('Miguel')).toBeVisible();
-    expect(within(pairA).getByText('Maxi')).toBeVisible();
+    // The admin's sides are kept on every re-roll.
+    const [pairA, pairB] = await pairs();
+    expect(lines(pairA)).toEqual(['Maxiderecha', 'Miguelrevés']);
+    expect(lines(pairB)).toEqual(['Ñetederecha', 'Álvarorevés']);
+
+    // A mis-pick is fixed by picking again: the two players swap.
+    await userEvent.selectOptions(slot('A', 'drive'), 'Ñete');
+    expect(slot('B', 'drive')).toHaveDisplayValue('Maxi');
   });
 
   it('shows «Aceptar sorteo» to the admin, disabled until the club has storage', async () => {

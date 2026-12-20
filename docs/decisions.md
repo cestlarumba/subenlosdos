@@ -197,3 +197,12 @@ Rejected: saving every re-roll (inflates decree numbers, no use); clauses as a c
 - **Untouched sets (0–0) read as «Falta decidir»**, not as an invalid set, so the form doesn't open with an error.
 - **Save stays disabled** until writes exist; it explains what's missing (or that saving comes later). Saving, the sealed confirmation, edit and delete are #39.
 - Query parameter names live in `src/config/routes.ts` (`QUERY`).
+
+## 2026-12-20 — Hand-picked pairs use four explicit slots
+
+Owner feedback on «A dedo»: sides couldn't be chosen, a mis-tap moved players to odd places ("keep the newest two"), and Pareja B couldn't be picked (it was "the rest").
+
+- **Lineup = four slots** (Pareja A derecha/revés, Pareja B derecha/revés), one select each (`domain/lineup.ts`, `features/lineup/LineupPicker`). Choosing someone already placed **swaps** the two, so fixing a mistake is just choosing again.
+- **«A dedo» keeps the admin's sides**; with extras on, only the server and the clause are rolled.
+- **Levantar acta uses the same picker** with numbered slots (matches don't store sides). From a decree it is prefilled (right-side player first) and locked.
+- Rejected: tap-a-player-then-a-slot (two taps per player and harder to undo); drag and drop (poor one-handed).

@@ -4,7 +4,15 @@
  */
 import { SCORE_ENTRY, SCORING, type MatchFormat } from '@/config/rules';
 import { copy } from '@/copy/es';
-import { pairingFromChoice, toggleChoice, type Pairing } from '@/domain/draw';
+import type { Pairing } from '@/domain/draw';
+import {
+  assignSlot,
+  EMPTY_LINEUP,
+  lineupFromDraw,
+  lineupPairing,
+  type Lineup,
+  type Slot,
+} from '@/domain/lineup';
 import type { Labels } from '@/domain/labels';
 import { isSuperTiebreakSet, matchResult } from '@/domain/scoring';
 import type { ClauseId, Draw, DrawId, PlaceId, PlayerId, SetScore } from '@/domain/types';
@@ -20,8 +28,8 @@ export interface SetDraft {
 export interface MatchDraft {
   /** The pending draw this acta settles, or null for a manual add. */
   readonly drawId: DrawId | null;
-  /** Pareja A as chosen (0–2 players); Pareja B is everyone else. */
-  readonly chosenA: readonly PlayerId[];
+  /** Who plays in which pair (four explicit slots). */
+  readonly lineup: Lineup;
   /** Local `YYYY-MM-DDTHH:mm`, as the datetime-local input gives it. */
   readonly playedAt: string;
   readonly placeId: PlaceId | null;
@@ -36,7 +44,7 @@ export type Side = 'A' | 'B';
 export type DraftAction =
   | { type: 'useDraw'; draw: Draw }
   | { type: 'manual' }
-  | { type: 'togglePlayer'; id: PlayerId }
+  | { type: 'assign'; slot: Slot; player: PlayerId | null }
   | { type: 'playedAt'; value: string }
   | { type: 'place'; id: PlaceId | null }
   | { type: 'format'; format: MatchFormat }
@@ -58,7 +66,7 @@ export function toLocalDateTime(date: Date): string {
 export function initialDraft(now: Date): MatchDraft {
   return {
     drawId: null,
-    chosenA: [],
+    lineup: EMPTY_LINEUP,
     playedAt: toLocalDateTime(now),
     placeId: null,
     format: SCORING.defaultFormat,
@@ -84,14 +92,16 @@ export function draftReducer(draft: MatchDraft, action: DraftAction): MatchDraft
       return {
         ...draft,
         drawId: action.draw.id,
-        chosenA: action.draw.teamA,
+        lineup: lineupFromDraw(action.draw),
         clauseId: action.draw.extras?.clauseId ?? null,
       };
     case 'manual':
       return { ...draft, drawId: null };
-    case 'togglePlayer':
+    case 'assign':
       // A draw fixes the pairs; switch to a manual add to change them.
-      return draft.drawId ? draft : { ...draft, chosenA: toggleChoice(draft.chosenA, action.id) };
+      return draft.drawId
+        ? draft
+        : { ...draft, lineup: assignSlot(draft.lineup, action.slot, action.player) };
     case 'playedAt':
       return { ...draft, playedAt: action.value };
     case 'place':
@@ -152,8 +162,7 @@ export function toSetScores(sets: readonly SetDraft[], format: MatchFormat): Set
   });
 }
 
-export const pairingOf = (draft: MatchDraft, players: readonly PlayerId[]): Pairing | null =>
-  pairingFromChoice(players, draft.chosenA);
+export const pairingOf = (draft: MatchDraft): Pairing | null => lineupPairing(draft.lineup);
 
 export type Verdict =
   | { readonly kind: 'pending' | 'invalid' | 'needsThirdSet'; readonly text: string }

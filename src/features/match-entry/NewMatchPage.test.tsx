@@ -29,9 +29,14 @@ describe('Levantar acta', () => {
   it('gives a live verdict as sets are entered', async () => {
     renderRoute(ROUTES.newMatch, seed());
     await screen.findByText(/^Acta nº 7/);
-    const teams = screen.getByRole('group', { name: copy.matchEntry.teamsLabel });
-    await userEvent.click(within(teams).getByRole('button', { name: 'Miguel' }));
-    await userEvent.click(within(teams).getByRole('button', { name: 'Maxi' }));
+    const slot = (pair: 'A' | 'B', n: number) =>
+      screen.getByRole('combobox', {
+        name: copy.lineup.slotLabel(copy.draw.pairs[pair], copy.lineup.player(n)),
+      });
+    await userEvent.selectOptions(slot('A', 1), 'Miguel');
+    await userEvent.selectOptions(slot('A', 2), 'Maxi');
+    await userEvent.selectOptions(slot('B', 1), 'Ñete');
+    await userEvent.selectOptions(slot('B', 2), 'Álvaro');
 
     await score(0, 'A', 6);
     await score(0, 'B', 4);
@@ -60,9 +65,14 @@ describe('Levantar acta', () => {
     expect(
       within(origin).getByRole('button', { name: copy.matchEntry.fromDraw(3) }),
     ).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('Miguel & Ñete')).toBeVisible();
+    // Right-side player first, as decreed.
+    expect(screen.getByText('Ñete & Miguel')).toBeVisible();
     expect(screen.getByText('Álvaro & Maxi')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Miguel' })).toBeDisabled();
+    const firstSlot = screen.getByRole('combobox', {
+      name: copy.lineup.slotLabel(copy.draw.pairs.A, copy.lineup.player(1)),
+    });
+    expect(firstSlot).toHaveDisplayValue('Ñete');
+    expect(firstSlot).toBeDisabled();
     expect(screen.getByRole('combobox', { name: copy.matchEntry.clause })).toHaveDisplayValue(
       'El que pierde paga',
     );
