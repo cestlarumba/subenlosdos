@@ -8,7 +8,7 @@ What the app does and the rules it follows. Look and feel: [`design.md`](design.
 
 - Exactly **4 members** (`players`), each linked to one login.
 - One **admin** ("Presidente") who can create, edit and delete matches, draws, places and clauses. Everyone else reads. Admin = Miguel.
-- The role is **data, not an app setting**: `role` in `data/players.json` now, `profiles.role` in the database later (enforced by RLS). There is no "make admin" button.
+- The role is **data, not an app setting**: `role` in `data/players.json` now, `players.role` in the database (enforced by RLS). There is no "make admin" button.
 - **No guest players** in v1. The model uses player ids, so guests can be added later without reshaping data.
 - Current mock data: Miguel, Ñete, Álvaro, Maxi.
 

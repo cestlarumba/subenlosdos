@@ -3,7 +3,7 @@
 Private, invite-only padel tracker for 4 friends. Will live at `subenlosdos.com`.
 Mobile-first PWA: same codebase serves the website and the installable app.
 
-**Current phase: local-only.** The app runs with `npm run dev`, data comes from JSON in `data/` through the repository layer, auth is faked. No cloud infra until the `Deploy` milestone.
+**Current phase: local-only.** The app runs with `npm run dev`, data comes from JSON in `data/` through the repository layer, auth is faked. A local Supabase (Docker) holds the real schema; the app moves onto it next (#39). No cloud infra until the `Deploy` milestone.
 
 Read before working:
 
@@ -31,7 +31,7 @@ Read before working:
 - **All UI copy is Spanish.** Code, comments, commits, docs in English.
 - **Mobile-first, one-handed.** Design for a phone at the court; desktop is a bonus.
 - **PWA constraints:** no reliance on the browser back button (installed iOS app has none) — every screen has in-app navigation; respect safe-area insets; cache only the app shell, always fetch data live; show an "update available" prompt rather than silently serving stale builds.
-- **Permissions:** everyone signed in can read; only the admin (`profiles.role = 'admin'`) can insert/update/delete. Enforced by RLS, never only in the UI.
+- **Permissions:** everyone signed in can read; only the admin (`players.role = 'admin'`) can insert/update/delete. Enforced by RLS, never only in the UI.
 - **Schema changes only via migrations** in `supabase/migrations/` (committed). Never edit schema in the dashboard. Regenerate TS types after each migration. The deploy pipeline applies them (staging on PR, production on merge, before the new code goes live); don't push them by hand.
 - No signups: users are invited from the Supabase dashboard.
 - **Infra changes only via Terraform** in `infra/` (never click-ops in dashboards, except the documented manual steps). `terraform apply` is always a deliberate, confirmed step.
@@ -55,6 +55,21 @@ Node 26 (`.nvmrc`; `nvm use`). Install with `npm ci --ignore-scripts`.
 | `npm run lint` / `typecheck` / `test` / `test:watch` | Individual checks                                                       |
 | `npm run build` / `preview`                          | Production build (with service worker) and local preview                |
 | `npm run icons`                                      | Regenerate PWA icons from `assets/brand/icon-source.png` into `public/` |
+
+### Local database
+
+Needs Docker running and the Supabase CLI (pinned version: see `docs/decisions.md`).
+
+| Command                      | What                                                                          |
+| ---------------------------- | ----------------------------------------------------------------------------- |
+| `supabase start` / `stop`    | Local stack: API http://127.0.0.1:54321, Studio http://127.0.0.1:54323        |
+| `supabase db reset`          | Rebuild the local DB: all migrations, then `supabase/seed.sql`                |
+| `npm run db:seed`            | Regenerate `supabase/seed.sql` from `data/*.json` (then `db reset`)           |
+| `npm run db:test`            | Database tests (`supabase/tests/`, pgTAP): access rules and integrity         |
+| `npm run db:types`           | Regenerate `src/data/supabase/database.types.ts` after a migration            |
+| `supabase migration new <n>` | New migration file. Run it with `</dev/null` from scripts: it waits for input |
+
+Local logins: `<miguel|nete|alvaro|maxi>@subenlosdos.local`, password `suben-local` (Miguel is admin). Local only.
 
 ## Backlog / status
 

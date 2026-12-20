@@ -213,3 +213,14 @@ Owner feedback on «A dedo»: sides couldn't be chosen, a mis-tap moved players 
 - **A sand-coloured ball bouncing on a court line**, drawn in inline SVG with CSS keyframes: no image, no animation library, themable through tokens.
 - **Fades in after 200 ms** so fast (local) loads don't flash. **Reduced motion:** the ball rests on the line, nothing moves.
 - Rejected: skeleton screens (more work per screen, little gain while data is local and fast); a spinning emblem (heavy for a loading cue).
+
+## 2026-12-20 — Database schema and local Supabase (#6)
+
+- **Local first:** the Supabase CLI runs the full stack in Docker (Postgres, auth, REST API, Studio). Not plain Postgres: access rules use `auth.uid()` and the app talks to the REST API, so only the real stack behaves like production. Unused services (storage, realtime, edge functions, analytics, mail) are off. Sign-ups are off (invite-only).
+- **CLI pinned to v3.6.0**, installed from the GitHub release (checksum-verified) into `~/.local/bin`: v3.7.0 was under the 7-day cooldown. Not an npm dependency: its npm package downloads the binary in a postinstall script, which our `--ignore-scripts` installs skip.
+- **Tables mirror `src/domain/types.ts`:** `players` (role lives here, not in a separate `profiles` table: one row per member already links to the login), `places`, `clauses`, `draws`, `matches`, `match_sets`. Pairs are four columns, not arrays, so foreign keys and "four different players" checks work. Extras are nullable columns checked "all or none".
+- **Text ids** with generated defaults, so the hand-written seed ids (`p-miguel`, `m-0001`) carry over.
+- **The database enforces what it cheaply can:** ranges, four distinct players, a draw settles one match and only with its own pairs (trigger). Full scoring validity (6–4, 7–6 with tie-break, super tie-break) stays in the tested domain code and is checked before every write; duplicating it in SQL would mean two sources of truth.
+- **Access:** every signed-in member reads, only `players.role = 'admin'` writes (`is_admin()`, security definer). Grants are explicit in the migration; the cloud projects have "expose new tables automatically" **off** and "RLS on new tables" **on**.
+- **Seed generated from `data/*.json`** (`npm run db:seed`), with one local email/password login per player. Google sign-in arrives with the Deploy milestone.
+- **Database tests with pgTAP** (`supabase test db`, built into the CLI: no new dependency). Not in CI yet: that needs Docker + the CLI in the pipeline (Deploy milestone).
