@@ -2,6 +2,7 @@ import { clause, draw, match, sets } from '@/test/fixtures';
 import { sequence } from '@/test/random';
 import {
   clauseOptions,
+  drawHistory,
   leastPlayedSplits,
   nextDrawNumber,
   pendingDraws,
@@ -84,6 +85,18 @@ describe('rollPairing', () => {
     }
   });
 
+  it('counts accepted draws still waiting for their acta, so they are not decreed again', () => {
+    const settled = draw(pairing(['a', 'b'], ['c', 'd']));
+    const waiting = draw(pairing(['a', 'd'], ['b', 'c']));
+    const done = { ...played(['a', 'b'], ['c', 'd']), drawId: settled.id };
+    const history = drawHistory([done], [settled, waiting]);
+    expect(history).toHaveLength(2);
+    // ab|cd played, ad|bc on its way: only ac|bd is left.
+    expect(rollPairing(ids, history, 'leastPlayed', sequence(0.9, ...noSwaps))).toEqual(
+      pairing(['a', 'c'], ['b', 'd']),
+    );
+  });
+
   it('lets the roll decide only between splits tied for fewest', () => {
     const tied = [played(['a', 'b'], ['c', 'd'])]; // ac|bd and ad|bc never played
     expect(leastPlayedSplits(splits(ids), tied)).toHaveLength(2);
@@ -126,7 +139,7 @@ describe('extras', () => {
 });
 
 describe('rollDecree', () => {
-  const base = { players: ids, matches: [], clauses: [clause('c-gold')] };
+  const base = { players: ids, history: [], clauses: [clause('c-gold')] };
 
   it('keeps the admin’s pairs and sides in «A dedo», rolling only server and clause', () => {
     const [a, b, c, d] = ids as [PlayerId, PlayerId, PlayerId, PlayerId];

@@ -61,7 +61,7 @@ All values below live in the rules config.
 
 - Produces a **decree**: Pareja A and B, plus optional **extras**: each player's side (right/backhand), who serves first, which pair picks side, and a special clause.
 - **Three modes** for the pairs:
-  - **Menos repetidas** (default): **always** the least-played pairing; the draw only decides between pairings tied for fewest. Sides, serve and clause are still rolled.
+  - **Menos repetidas** (default): **always** the least-played pairing, counting accepted draws still waiting for their acta; the draw only decides between pairings tied for fewest. Sides, serve and clause are still rolled.
   - **Al azar**: every pairing equally likely.
   - **A dedo** (manual): the admin chooses the pairs.
 - **Extras on or off:** the extras can be rolled or skipped entirely. The switch is available in every mode.

@@ -13,7 +13,7 @@ import {
   useRepositories,
   type Saved,
 } from '@/data';
-import { nextDrawNumber } from '@/domain/draw';
+import { drawHistory, nextDrawNumber } from '@/domain/draw';
 import { assignSlot } from '@/domain/lineup';
 import { labelsById } from '@/domain/labels';
 import { defaultRandom } from '@/domain/random';
@@ -57,8 +57,8 @@ function DrawBoard({ players, matches, clauses, draws }: BoardProps) {
   const repositories = useRepositories();
   const [accept, setAccept] = useState<AcceptState>({ status: 'rolling' });
   const data = useMemo(
-    () => ({ players: players.map((p) => p.id), matches, clauses }),
-    [players, matches, clauses],
+    () => ({ players: players.map((p) => p.id), history: drawHistory(matches, draws), clauses }),
+    [players, matches, draws, clauses],
   );
   const [today] = useState(() => new Date());
   const [settings, setSettings] = useState<DrawSettings>(initialSettings);
