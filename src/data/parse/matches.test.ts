@@ -33,6 +33,10 @@ describe('parseMatches', () => {
     expect(match?.placeId).toBe('pl-1');
   });
 
+  it('accepts a leap day and the last minute of the day', () => {
+    expect(parseOne({ playedAt: '2028-02-29T23:59' })[0]?.playedAt).toBe('2028-02-29T23:59');
+  });
+
   it('accepts an inactive clause (history keeps its labels)', () => {
     expect(parseOne({ clauseId: 'c-old' })[0]?.clauseId).toBe('c-old');
   });
@@ -47,6 +51,9 @@ describe('parseMatches', () => {
     ['team of three', { teamA: ['a', 'b', 'c'] }, /exactly 2 players/],
     ['a date without time', { playedAt: '2026-12-17' }, /YYYY-MM-DDTHH:mm/],
     ['a time zone', { playedAt: '2026-12-17T19:30:00Z' }, /YYYY-MM-DDTHH:mm/],
+    ['a day that does not exist', { playedAt: '2026-02-31T19:30' }, /YYYY-MM-DDTHH:mm/],
+    ['a time that does not exist', { playedAt: '2026-12-17T24:00' }, /YYYY-MM-DDTHH:mm/],
+    ['month 13', { playedAt: '2026-13-01T19:30' }, /YYYY-MM-DDTHH:mm/],
     ['no place', { placeId: null }, /placeId: expected a non-empty string/],
     ['unknown place', { placeId: 'pl-moon' }, /unknown place "pl-moon"/],
     ['unknown format', { format: 'pro-set' }, /format: expected one of full, superTiebreak/],

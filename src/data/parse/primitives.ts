@@ -14,7 +14,15 @@ export class DataError extends Error {
 export type Json = Record<string, unknown>;
 
 /** Local wall-clock date-time without a zone (docs/spec.md §2). */
-const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+const LOCAL_DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+
+/** Checks the calendar and clock ranges (Date.parse rolls 02-31 over to 03-03). */
+function isRealDateTime([year, month, day, hour, minute]: readonly number[]): boolean {
+  if (year === undefined || month === undefined || day === undefined) return false;
+  if (hour === undefined || minute === undefined) return false;
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth && hour <= 23 && minute <= 59;
+}
 
 export function object(value: unknown, path: string): Json {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
@@ -65,7 +73,8 @@ export function oneOf<T extends string>(value: unknown, path: string, options: r
 
 export function localDateTime(value: unknown, path: string): string {
   const raw = text(value, path);
-  if (!LOCAL_DATE_TIME.test(raw) || Number.isNaN(Date.parse(raw))) {
+  const parts = LOCAL_DATE_TIME.exec(raw)?.slice(1).map(Number);
+  if (!parts || !isRealDateTime(parts)) {
     throw new DataError(path, 'expected a local date-time as YYYY-MM-DDTHH:mm');
   }
   return raw;
