@@ -131,3 +131,11 @@ Newest at the bottom. Format: context → decision → why → alternatives reje
 - **Fonts:** self-hosted Latin subset only (all Spanish characters are in U+0000–00FF); keeps the offline cache small.
 - **PWA icons:** generated once with `npm run icons` from a tightly cropped `assets/brand/icon-source.png` and committed in `public/`. The plugin's build-time icon integration silently produced no files, so it isn't used.
 - **ESLint guard:** `import.meta.env` may only be read in `src/config/`.
+
+## 2026-12-20 — Data layer shape (#22)
+
+- **Repositories + adapters:** `src/data/repositories.ts` is the contract; `local/` implements it from `data/*.json`. A `Record<DataSource, factory>` picks the adapter, so adding Supabase is one entry. Auth mirrors this (`src/auth/`, fake adapter now).
+- **Validation at the boundary:** hand-written parsers (`src/data/parse.ts`) instead of a schema library: two entities don't justify a dependency. Revisit if the model grows.
+- **Async state:** a small `useResource` hook instead of TanStack Query. Enough for read-only local data; reconsider when Supabase brings caching/refetch needs.
+- **Clauses stored by id** (`golden-point`, …); labels live in copy.
+- Features import only from `@/data` and `@/auth` (their `index.ts`), never from adapters.

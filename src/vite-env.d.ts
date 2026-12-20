@@ -6,4 +6,5 @@ declare const __BUILD_DATE__: string;
 
 interface ImportMetaEnv {
   readonly VITE_DATA_SOURCE?: string;
+  readonly VITE_FAKE_ROLE?: string;
 }

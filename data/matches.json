@@ -1,0 +1,96 @@
+{
+  "matches": [
+    {
+      "id": "m-0001",
+      "number": 1,
+      "playedAt": "2026-11-29",
+      "teamA": ["p-nete", "p-maxi"],
+      "teamB": ["p-miguel", "p-alvaro"],
+      "sets": [
+        { "gamesA": 6, "gamesB": 4, "tiebreak": null },
+        { "gamesA": 6, "gamesB": 4, "tiebreak": null }
+      ],
+      "clause": null,
+      "note": "Acta fundacional.",
+      "createdBy": "p-miguel",
+      "createdAt": "2026-11-29T21:00:00Z"
+    },
+    {
+      "id": "m-0002",
+      "number": 2,
+      "playedAt": "2026-12-03",
+      "teamA": ["p-alvaro", "p-maxi"],
+      "teamB": ["p-miguel", "p-nete"],
+      "sets": [
+        { "gamesA": 4, "gamesB": 6, "tiebreak": null },
+        { "gamesA": 6, "gamesB": 3, "tiebreak": null },
+        { "gamesA": 6, "gamesB": 2, "tiebreak": null }
+      ],
+      "clause": null,
+      "note": "Remontada. Se habló de ella durante días.",
+      "createdBy": "p-miguel",
+      "createdAt": "2026-12-03T21:00:00Z"
+    },
+    {
+      "id": "m-0003",
+      "number": 3,
+      "playedAt": "2026-12-06",
+      "teamA": ["p-miguel", "p-alvaro"],
+      "teamB": ["p-nete", "p-maxi"],
+      "sets": [
+        { "gamesA": 6, "gamesB": 3, "tiebreak": null },
+        { "gamesA": 6, "gamesB": 4, "tiebreak": null }
+      ],
+      "clause": "loser-pays",
+      "note": null,
+      "createdBy": "p-miguel",
+      "createdAt": "2026-12-06T21:00:00Z"
+    },
+    {
+      "id": "m-0004",
+      "number": 4,
+      "playedAt": "2026-12-10",
+      "teamA": ["p-miguel", "p-nete"],
+      "teamB": ["p-alvaro", "p-maxi"],
+      "sets": [
+        { "gamesA": 7, "gamesB": 6, "tiebreak": { "pointsA": 7, "pointsB": 4 } },
+        { "gamesA": 6, "gamesB": 4, "tiebreak": null }
+      ],
+      "clause": null,
+      "note": null,
+      "createdBy": "p-miguel",
+      "createdAt": "2026-12-10T21:00:00Z"
+    },
+    {
+      "id": "m-0005",
+      "number": 5,
+      "playedAt": "2026-12-13",
+      "teamA": ["p-nete", "p-alvaro"],
+      "teamB": ["p-miguel", "p-maxi"],
+      "sets": [
+        { "gamesA": 6, "gamesB": 2, "tiebreak": null },
+        { "gamesA": 6, "gamesB": 3, "tiebreak": null }
+      ],
+      "clause": null,
+      "note": null,
+      "createdBy": "p-miguel",
+      "createdAt": "2026-12-13T21:00:00Z"
+    },
+    {
+      "id": "m-0006",
+      "number": 6,
+      "playedAt": "2026-12-17",
+      "teamA": ["p-miguel", "p-alvaro"],
+      "teamB": ["p-nete", "p-maxi"],
+      "sets": [
+        { "gamesA": 6, "gamesB": 4, "tiebreak": null },
+        { "gamesA": 3, "gamesB": 6, "tiebreak": null },
+        { "gamesA": 7, "gamesB": 5, "tiebreak": null }
+      ],
+      "clause": "golden-point",
+      "note": "Tercer set al límite. Maxi paga.",
+      "createdBy": "p-miguel",
+      "createdAt": "2026-12-17T21:00:00Z"
+    }
+  ]
+}
