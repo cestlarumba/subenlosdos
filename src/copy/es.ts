@@ -76,6 +76,9 @@ export const copy = {
     signingIn: 'Entrando…',
     membersOnly: 'Solo para los cuatro de siempre. Si no te han invitado, la puerta sigue cerrada.',
     signInError: 'No se pudo entrar. Inténtalo otra vez.',
+    /** Local database only (VITE_DEV_LOGIN_PASSWORD). */
+    devAs: (name: string) => `Entrar como ${name}`,
+    devNote: 'Base de datos local: elige con quién entrar.',
   },
   session: {
     checking: 'Comprobando el carné de socio…',

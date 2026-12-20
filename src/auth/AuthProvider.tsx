@@ -38,9 +38,9 @@ export function AuthProvider({ children, service }: AuthProviderProps) {
   const value = useMemo<AuthContextValue>(
     () => ({
       state,
-      signIn: async () => {
+      signIn: async (method) => {
         const ticket = ++latest.current;
-        const session = await auth.signIn();
+        const session = await auth.signIn(method);
         if (ticket === latest.current) setState({ status: 'signed-in', session });
       },
       signOut: async () => {

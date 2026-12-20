@@ -7,3 +7,4 @@ export { parsePlayers } from './players';
 export { parseClauses, parsePlaces } from './catalog';
 export { parseDraws } from './draws';
 export { parseMatches, type MatchRefs } from './matches';
+export { parseClub, type Club, type RawClub } from './club';

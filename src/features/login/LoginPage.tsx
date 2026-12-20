@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Navigate, useLocation } from 'react-router';
-import { useAuth } from '@/auth';
+import { useAuth, type SignInMethod } from '@/auth';
+import { appConfig, type DevLogin } from '@/config/app';
 import { buildInfo } from '@/config/build';
 import { ROUTES } from '@/config/routes';
 import { copy } from '@/copy/es';
@@ -16,7 +17,12 @@ function returnPath(state: unknown): string {
   return ROUTES.home;
 }
 
-export function LoginPage() {
+interface LoginPageProps {
+  /** Local database: one button per seeded login. Defaults to the configured ones. */
+  readonly devLogins?: { readonly password: string; readonly users: readonly DevLogin[] } | null;
+}
+
+export function LoginPage({ devLogins = appConfig.devLogins }: LoginPageProps) {
   const { state, signIn } = useAuth();
   const location = useLocation();
   const [pending, setPending] = useState(false);
@@ -25,12 +31,12 @@ export function LoginPage() {
 
   if (state.status === 'signed-in') return <Navigate to={target} replace />;
 
-  const handleSignIn = async () => {
+  const handleSignIn = async (method?: SignInMethod) => {
     setPending(true);
     setFailed(false);
     try {
       // On success the auth state flips to signed-in and the <Navigate> above redirects.
-      await signIn();
+      await signIn(method);
     } catch {
       setFailed(true);
       setPending(false);
@@ -44,13 +50,31 @@ export function LoginPage() {
       <p className={styles.eyebrow}>{copy.common.privateClub}</p>
 
       <div className={styles.actions}>
-        <Button
-          className={styles.signIn}
-          onClick={() => void handleSignIn()}
-          disabled={pending || state.status === 'loading'}
-        >
-          {pending ? copy.login.signingIn : copy.login.signIn}
-        </Button>
+        {devLogins ? (
+          <>
+            {devLogins.users.map(({ name, email }) => (
+              <Button
+                key={email}
+                className={styles.signIn}
+                onClick={() =>
+                  void handleSignIn({ kind: 'password', email, password: devLogins.password })
+                }
+                disabled={pending || state.status === 'loading'}
+              >
+                {copy.login.devAs(name)}
+              </Button>
+            ))}
+            <p className={styles.note}>{copy.login.devNote}</p>
+          </>
+        ) : (
+          <Button
+            className={styles.signIn}
+            onClick={() => void handleSignIn()}
+            disabled={pending || state.status === 'loading'}
+          >
+            {pending ? copy.login.signingIn : copy.login.signIn}
+          </Button>
+        )}
         {failed && (
           <p className={styles.error} role="alert">
             {copy.login.signInError}
