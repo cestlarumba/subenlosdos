@@ -29,6 +29,7 @@ src/
 ```
 
 Rules of thumb:
+
 - `domain/` imports nothing from React, `data/`, `ui/` or `features/`.
 - `ui/` components receive data via props; no data fetching, no copy hard-coded (labels come in as props or from `copy/`).
 - `features/` may use everything above. A component used by two features moves to `ui/`.
@@ -36,13 +37,13 @@ Rules of thumb:
 
 ## Config, copy and tokens
 
-| Kind | Where | Example |
-|---|---|---|
-| App settings | `src/config/app.ts` | club name, data source, fake-auth user |
-| Rules | `src/config/rules.ts` | games per set, third-set format, draw weighting, clauses, award thresholds, standings order |
-| Copy | `src/copy/es.ts` | every Spanish string, incl. templates like `(n) => \`${n} actas\`` |
-| Design tokens | `src/styles/tokens.css` | `--color-ink`, spacing, radii, font sizes (values from `design.md`) |
-| Environment | `.env*` → `import.meta.env` | read only in `config/`, never elsewhere |
+| Kind          | Where                       | Example                                                                                     |
+| ------------- | --------------------------- | ------------------------------------------------------------------------------------------- |
+| App settings  | `src/config/app.ts`         | club name, data source, fake-auth user                                                      |
+| Rules         | `src/config/rules.ts`       | games per set, third-set format, draw weighting, clauses, award thresholds, standings order |
+| Copy          | `src/copy/es.ts`            | every Spanish string, incl. templates like `(n) => \`${n} actas\``                          |
+| Design tokens | `src/styles/tokens.css`     | `--color-ink`, spacing, radii, font sizes (values from `design.md`)                         |
+| Environment   | `.env*` → `import.meta.env` | read only in `config/`, never elsewhere                                                     |
 
 Config objects are typed and `as const`. Nothing outside `config/` reads `import.meta.env`.
 

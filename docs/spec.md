@@ -13,11 +13,11 @@ What the app does and the rules it follows. Look and feel: [`design.md`](design.
 
 ## 2. Data
 
-| Entity | Fields |
-|---|---|
-| Player | `id`, `name`, `userId` (nullable) |
-| Match | `id`, `number` (acta nº, sequential), `playedAt` (ISO date), `teamA` [2 player ids], `teamB` [2 player ids], `sets` [], `clause` (nullable), `note` (nullable), `createdBy`, `createdAt` |
-| Set | `gamesA`, `gamesB`, `tiebreak` (nullable `{ pointsA, pointsB }`) |
+| Entity | Fields                                                                                                                                                                                   |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Player | `id`, `name`, `userId` (nullable)                                                                                                                                                        |
+| Match  | `id`, `number` (acta nº, sequential), `playedAt` (ISO date), `teamA` [2 player ids], `teamB` [2 player ids], `sets` [], `clause` (nullable), `note` (nullable), `createdBy`, `createdAt` |
+| Set    | `gamesA`, `gamesB`, `tiebreak` (nullable `{ pointsA, pointsB }`)                                                                                                                         |
 
 - Winner is **derived** from sets, never stored separately.
 - **Local phase (now):** data is read from JSON files in `data/` through a repository layer; the app cannot write yet. The local-database step (owner, later) adds writes. Supabase replaces the adapter later; screens don't change.
@@ -37,11 +37,13 @@ All values below live in the rules config.
 ## 4. Screens
 
 ### Entrar (login)
+
 - Emblem, club name, «Club privado · Solo socios», «Entrar con Google», «EST. 2026 (POR FIN)».
 - Local phase: fake login, always succeeds as the configured user.
 - Uninvited accounts (cloud phase): polite denial, no data visible.
 
 ### Inicio
+
 - Date eyebrow + greeting + one-line summary (match count).
 - Primary: «Sortear parejas y saque» → El Sorteo. Secondary: «Levantar acta» (admin only; hidden or disabled for others).
 - «Última acta» card: latest match with set scores and note.
@@ -49,6 +51,7 @@ All values below live in the rules config.
 - Rotating footer wink.
 
 ### El Sorteo (the draw)
+
 - Produces a **decree**: Pareja A and B (each with right/backhand side), who serves first, which pair picks side, and a special clause.
 - ⚠️ **Pairing is weighted towards the least-played pairing**: weight = 1 / (times played + 1). Config switch: `weighted | uniform`.
 - Server: random among the 4. The pair that does **not** serve picks the side.
@@ -59,6 +62,7 @@ All values below live in the rules config.
 - Randomness is injectable so tests are deterministic.
 
 ### Levantar acta (record a match, admin)
+
 - Teams (prefilled from the draw or chosen), date (default today), sets with steppers, optional third set, optional clause and note.
 - Live verdict: «Falta decidir», «Algún set no cuadra», «1–1: toca tercer set», «Ganan X & Y 2–0».
 - Save only when valid → confirmation with the seal: «Acta nº N levantada».
@@ -66,11 +70,13 @@ All values below live in the rules config.
 - Local phase: form works and validates, **save is disabled** until the local DB step.
 
 ### Actas (history)
+
 - Newest first. Card per match: acta nº, date, both teams with set scores, winner marked, set winners bold, clause pill, note.
 - Filter chips: Todos + each player; summary line «N actas de X · W ganadas, L perdidas».
 - Empty state: «Aún no hay actas. Nadie ha subido los dos hoy.»
 
 ### Clasificación (standings)
+
 - Table per player: position, name, win %, W–L, sets W–L, games difference, current streak (G n / P n).
 - ⚠️ **Order:** win % ↓, then wins ↓, then games difference ↓, then sets difference ↓, then name. Configurable.
 - **Parejas:** every duo (6) with W–L and win-rate bar, sorted by win % then matches.
