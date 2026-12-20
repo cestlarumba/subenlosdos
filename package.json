@@ -17,6 +17,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build",
+    "db:seed": "node scripts/seed-sql.ts",
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types typescript --local > src/data/supabase/database.types.ts && prettier --write src/data/supabase/database.types.ts",
     "icons": "pwa-assets-generator && mv assets/brand/apple-touch-icon-180x180.png assets/brand/favicon.ico assets/brand/maskable-icon-512x512.png assets/brand/pwa-64x64.png assets/brand/pwa-192x192.png assets/brand/pwa-512x512.png public/"
   },
   "dependencies": {
