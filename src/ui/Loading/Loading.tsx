@@ -21,7 +21,7 @@ export function Loading({ message, fullScreen = false }: LoadingProps) {
           <circle cx="24" cy="10" r="7" className={styles.ballFill} />
           <path d="M18.5 6.5 Q24 10 18.5 13.5 M29.5 6.5 Q24 10 29.5 13.5" className={styles.seam} />
         </g>
-        <ellipse cx="24" cy="36" rx="7" ry="1.6" className={styles.shadow} />
+        <ellipse cx="24" cy="38.5" rx="7" ry="1.6" className={styles.shadow} />
         <line x1="6" y1="38.5" x2="42" y2="38.5" className={styles.line} />
       </svg>
       <p className={styles.message}>{message}</p>

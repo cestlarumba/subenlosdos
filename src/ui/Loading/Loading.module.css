@@ -2,6 +2,8 @@
 .loading {
   --loading-delay: 200ms;
   --bounce: 900ms;
+  /* Ball bottom (y 17) to the court line (y 38.5), in SVG units. */
+  --drop: 21.5px;
 
   display: flex;
   flex-direction: column;
@@ -25,6 +27,9 @@
 }
 
 .ball {
+  /* Squash from the ball's own bottom, so it stays centred and touches the line. */
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
   animation: bounce var(--bounce) cubic-bezier(0.5, 0, 0.5, 1) infinite alternate;
 }
 
@@ -41,7 +46,7 @@
 
 .shadow {
   fill: var(--color-rule-strong);
-  transform-origin: 24px 36px;
+  transform-origin: 24px 38.5px;
   animation: shadow var(--bounce) cubic-bezier(0.5, 0, 0.5, 1) infinite alternate;
 }
 
@@ -70,7 +75,7 @@
   }
 
   to {
-    transform: translateY(21px) scale(1.08, 0.92);
+    transform: translateY(var(--drop)) scale(1.08, 0.92);
   }
 }
 
@@ -93,6 +98,6 @@
   }
 
   .ball {
-    transform: translateY(21px);
+    transform: translateY(var(--drop));
   }
 }
