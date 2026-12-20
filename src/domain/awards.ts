@@ -40,7 +40,14 @@ export function computeAwards(
   if (king) awards.push({ id: 'decider-king', record: king });
 
   const worst = duos
-    .filter((d) => d.played >= limits.worstDuoMinPlayed && d.losses > 0 && d !== best)
+    // Never shame a pair whose record is as good as the celebrated one.
+    .filter(
+      (d) =>
+        d.played >= limits.worstDuoMinPlayed &&
+        d.losses > 0 &&
+        d !== best &&
+        (!best || d.winRate < best.winRate),
+    )
     .sort((a, b) => a.winRate - b.winRate || b.losses - a.losses)[0];
   if (worst) awards.push({ id: 'worst-duo', duo: worst });
 

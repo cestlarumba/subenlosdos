@@ -103,7 +103,9 @@ export const copy = {
     streak: (kind: 'win' | 'loss', length: number) =>
       `${kind === 'win' ? 'G' : 'P'}${String(length)}`,
     streakSpoken: (kind: 'win' | 'loss', length: number) =>
-      `${plural(length, kind === 'win' ? 'victoria' : 'derrota', kind === 'win' ? 'victorias' : 'derrotas')} seguidas`,
+      kind === 'win'
+        ? plural(length, 'victoria seguida', 'victorias seguidas')
+        : plural(length, 'derrota seguida', 'derrotas seguidas'),
     noStreak: '—',
     duosTitle: 'Parejas',
     duoRecord: (wins: number, losses: number) => `${String(wins)}–${String(losses)}`,

@@ -26,6 +26,7 @@ describe('Clasificación', () => {
       ['Maxi', formatPercent(2 / 6), '2–4', '5–9', '\u22127'],
     ]);
     expect(within(table).getByText('4 derrotas seguidas')).toBeInTheDocument();
+    expect(within(table).getByText('1 derrota seguida')).toBeInTheDocument();
   });
 
   it('lists the six pairs and the four awards', async () => {

@@ -44,3 +44,15 @@ describe('computeAwards', () => {
     expect(ids).toContain('best-duo');
   });
 });
+
+describe('computeAwards (ties)', () => {
+  it('does not shame a pair with the same record as the best pair', () => {
+    const players = [player('a'), player('b'), player('c'), player('d')];
+    // a+b and c+d each go 1–1 together.
+    const tied = [
+      match(['a', 'b'], ['c', 'd'], sets([6, 0], [6, 0])),
+      match(['a', 'b'], ['c', 'd'], sets([0, 6], [0, 6])),
+    ];
+    expect(computeAwards(players, tied).map((a) => a.id)).toEqual(['best-duo']);
+  });
+});
