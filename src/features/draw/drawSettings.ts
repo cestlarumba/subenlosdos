@@ -1,9 +1,9 @@
 /** What the user chose on El Sorteo, and how that becomes a decree. */
 import { DRAW, DRAW_MODES, type DrawMode } from '@/config/rules';
-import { rollDecree, type Decree } from '@/domain/draw';
+import { rollDecree, type Decree, type Pairing } from '@/domain/draw';
 import { EMPTY_LINEUP, isComplete, type Lineup } from '@/domain/lineup';
 import type { Random } from '@/domain/random';
-import type { Clause, Match, PlayerId } from '@/domain/types';
+import type { Clause, PlayerId } from '@/domain/types';
 
 export interface DrawSettings {
   readonly mode: DrawMode;
@@ -20,7 +20,8 @@ export const initialSettings: DrawSettings = {
 
 export interface DrawData {
   readonly players: readonly PlayerId[];
-  readonly matches: readonly Match[];
+  /** Matches plus pending draws (`drawHistory`). */
+  readonly history: readonly Pairing[];
   readonly clauses: readonly Clause[];
 }
 

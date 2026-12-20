@@ -5,7 +5,7 @@ import { decreeFor, initialSettings, modesFor } from './drawSettings';
 
 const ids = ['a', 'b', 'c', 'd'] as PlayerId[];
 const [a, b, c, d] = ids as [PlayerId, PlayerId, PlayerId, PlayerId];
-const data = { players: ids, matches: [], clauses: [] };
+const data = { players: ids, history: [], clauses: [] };
 
 describe('draw settings', () => {
   it('offers «A dedo» to the admin only', () => {

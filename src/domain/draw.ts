@@ -4,7 +4,7 @@
  */
 import { DRAW, PLAYERS_PER_MATCH, type DrawMode } from '@/config/rules';
 import { lineupPairing, type Lineup } from './lineup';
-import { pick, shuffled, weightedPick, type Random } from './random';
+import { pick, shuffled, type Random } from './random';
 import type { Clause, ClauseId, Draw, DrawExtras, Match, PlayerId, Team } from './types';
 
 /** Draws whose result hasn't been recorded yet, oldest first. */
@@ -51,25 +51,37 @@ export function splits(players: readonly PlayerId[]): Pairing[] {
   });
 }
 
-/** How many recorded matches used this exact split. */
-export const timesPlayed = (pairing: Pairing, matches: readonly Match[]): number =>
-  matches.filter((m) => sameSplit(m, pairing)).length;
+/** How many of these matches (or draws) used this exact split. */
+export const timesPlayed = (pairing: Pairing, history: readonly Pairing[]): number =>
+  history.filter((m) => sameSplit(m, pairing)).length;
 
-/** Weight of a split in «Menos repetidas»: 1 / (times played + 1). */
-export const leastPlayedWeight = (played: number): number => 1 / (played + 1);
+/**
+ * What «Menos repetidas» counts: played matches plus accepted draws still waiting for their
+ * acta, so a decree already on the way isn't decreed again.
+ */
+export const drawHistory = (matches: readonly Match[], draws: readonly Draw[]): Pairing[] => [
+  ...matches,
+  ...pendingDraws(draws, matches),
+];
+
+/** The splits used the fewest times («Menos repetidas» picks among these only). */
+export function leastPlayedSplits(options: readonly Pairing[], history: readonly Pairing[]) {
+  const counts = options.map((o) => timesPlayed(o, history));
+  const fewest = Math.min(...counts);
+  return options.filter((_, i) => counts[i] === fewest);
+}
 
 /** Picks a split for a random mode, then randomises pair order and order within pairs. */
 export function rollPairing(
   players: readonly PlayerId[],
-  matches: readonly Match[],
+  history: readonly Pairing[],
   mode: Exclude<DrawMode, 'manual'>,
   random: Random,
 ): Pairing {
   const options = splits(players);
-  const weights = options.map((o) =>
-    mode === 'leastPlayed' ? leastPlayedWeight(timesPlayed(o, matches)) : 1,
-  );
-  const chosen = weightedPick(options, weights, random);
+  // «Menos repetidas» always takes the least-played split; the bombo only breaks ties.
+  const candidates = mode === 'leastPlayed' ? leastPlayedSplits(options, history) : options;
+  const chosen = pick(candidates, random);
   const [teamA, teamB] = shuffled([chosen.teamA, chosen.teamB], random);
   return { teamA: shuffled(teamA, random), teamB: shuffled(teamB, random) };
 }
@@ -101,7 +113,8 @@ export const sidePicker = (extras: DrawExtras, { teamA }: Pairing): 'A' | 'B' =>
 
 export interface DecreeInput {
   readonly players: readonly PlayerId[];
-  readonly matches: readonly Match[];
+  /** See `drawHistory`: matches plus pending draws. */
+  readonly history: readonly Pairing[];
   readonly clauses: readonly Clause[];
   readonly mode: DrawMode;
   readonly withExtras: boolean;
@@ -122,6 +135,6 @@ export function rollDecree(input: DecreeInput, random: Random): Decree {
       extras: withExtras ? rollExtras(pairing, clauses, random, sides) : null,
     };
   }
-  const pairing = rollPairing(input.players, input.matches, mode, random);
+  const pairing = rollPairing(input.players, input.history, mode, random);
   return { mode, ...pairing, extras: withExtras ? rollExtras(pairing, clauses, random) : null };
 }
