@@ -63,13 +63,13 @@ All values below live in the rules config.
   - **Menos repetidas** (default): weighted towards the least-played pairing, weight = 1 / (times played + 1).
   - **Al azar**: every pairing equally likely.
   - **A dedo** (manual): the admin chooses the pairs.
-- **Extras on or off:** the extras can be rolled or skipped entirely. ⚠️ The switch is available in every mode, not only manual.
+- **Extras on or off:** the extras can be rolled or skipped entirely. The switch is available in every mode.
 - Server: random among the 4. The pair that does **not** serve picks the side.
 - Clause: random from the **active clauses** (data, equal odds). Seed list: «Punto de oro», «El que pierde paga», «Sin cláusula», «Empieza 1–0 la B».
 - Shows how many times this pairing has been played.
 - «Volver a sortear» re-rolls. Re-rolls are **not saved**.
 - «Aceptar sorteo» (admin) **saves the draw** with the next decree number. Its result can be recorded later: «Levantar acta con este sorteo» opens Levantar acta prefilled, now or from the pending draw.
-- ⚠️ A pending draw shows on Inicio («Sorteo pendiente») until its acta is recorded; the admin can delete it.
+- A pending draw shows on Inicio («Sorteo pendiente») until its acta is recorded; the admin can delete it.
 - Local phase: rolling works; «Aceptar sorteo» is **disabled** until the local DB step (saving is a write).
 - Randomness is injectable so tests are deterministic.
 
