@@ -1,0 +1,8 @@
+{
+  "players": [
+    { "id": "p-miguel", "name": "Miguel", "userId": "u-miguel" },
+    { "id": "p-nete", "name": "Ñete", "userId": "u-nete" },
+    { "id": "p-alvaro", "name": "Álvaro", "userId": "u-alvaro" },
+    { "id": "p-maxi", "name": "Maxi", "userId": "u-maxi" }
+  ]
+}

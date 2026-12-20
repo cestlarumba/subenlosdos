@@ -11,6 +11,10 @@ export const copy = {
   placeholder: {
     title: 'Suben los dos',
     body: 'Aún no hay actas. Nadie ha subido los dos hoy.',
+    matchCount: (count: number) =>
+      count === 1 ? '1 acta en el libro.' : `${count} actas en el libro.`,
+    loading: 'Abriendo el libro de actas…',
+    loadError: 'No se pudo abrir el libro de actas.',
   },
   pwa: {
     updateAvailable: 'Hay una versión nueva del club.',
