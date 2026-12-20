@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import type { Session } from './types';
+import type { Session, SignInMethod } from './types';
 
 export type SessionState =
   | { readonly status: 'loading' }
@@ -8,7 +8,7 @@ export type SessionState =
 
 export interface AuthContextValue {
   readonly state: SessionState;
-  readonly signIn: () => Promise<void>;
+  readonly signIn: (method?: SignInMethod) => Promise<void>;
   readonly signOut: () => Promise<void>;
 }
 

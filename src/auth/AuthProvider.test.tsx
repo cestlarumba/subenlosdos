@@ -91,4 +91,26 @@ describe('AuthProvider (failures and races)', () => {
     });
     expect(screen.getByText('signed-in')).toBeInTheDocument();
   });
+
+  it('goes back to signed-out when the session ends elsewhere', async () => {
+    let endSession: () => void = () => undefined;
+    const service: AuthService = {
+      ...stubAuth('member'),
+      getSession: () => Promise.resolve({ userId: 'u-x' as UserId, role: 'member' }),
+      onSignedOut: (listener) => {
+        endSession = listener;
+        return () => undefined;
+      },
+    };
+    render(
+      <AuthProvider service={service}>
+        <Probe />
+      </AuthProvider>,
+    );
+    expect(await screen.findByText('signed-in')).toBeInTheDocument();
+    act(() => {
+      endSession();
+    });
+    expect(screen.getByText('signed-out')).toBeInTheDocument();
+  });
 });

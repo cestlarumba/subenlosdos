@@ -35,6 +35,16 @@ export default defineConfig({
       '@data': fileURLToPath(new URL('./data', import.meta.url)),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Supabase in its own chunk: cached across app releases, and the app chunk stays small.
+        codeSplitting: {
+          groups: [{ name: 'supabase', test: /node_modules[\\/]@supabase[\\/]/ }],
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
@@ -77,6 +87,14 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
+    // Tests never depend on someone's .env.local: JSON data, fake login, no local logins.
+    env: {
+      VITE_DATA_SOURCE: 'local',
+      VITE_FAKE_ROLE: 'admin',
+      VITE_SUPABASE_URL: '',
+      VITE_SUPABASE_PUBLISHABLE_KEY: '',
+      VITE_DEV_LOGIN_PASSWORD: '',
+    },
     css: { modules: { classNameStrategy: 'non-scoped' } },
   },
 });

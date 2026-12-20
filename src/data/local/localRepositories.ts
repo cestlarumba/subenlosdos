@@ -7,17 +7,11 @@ import drawsFile from '@data/draws.json';
 import matchesFile from '@data/matches.json';
 import placesFile from '@data/places.json';
 import playersFile from '@data/players.json';
-import type { Clause, Draw, Match, Place, Player } from '@/domain/types';
-import { parseClauses, parseDraws, parseMatches, parsePlaces, parsePlayers } from '../parse';
+import { clubRepositories } from '../clubRepositories';
+import { parseClub, type Club, type RawClub } from '../parse';
 import type { Repositories } from '../repositories';
 
-export interface LocalSeed {
-  readonly players: unknown;
-  readonly places: unknown;
-  readonly clauses: unknown;
-  readonly draws: unknown;
-  readonly matches: unknown;
-}
+export type LocalSeed = RawClub;
 
 const defaultSeed: LocalSeed = {
   players: playersFile.players,
@@ -27,45 +21,14 @@ const defaultSeed: LocalSeed = {
   matches: matchesFile.matches,
 };
 
-interface Parsed {
-  players: Player[];
-  places: Place[];
-  clauses: Clause[];
-  draws: Draw[];
-  matches: Match[];
-}
-
-function parseSeed(seed: LocalSeed): Parsed {
-  const players = parsePlayers(seed.players);
-  const places = parsePlaces(seed.places);
-  const clauses = parseClauses(seed.clauses);
-  const draws = parseDraws(seed.draws, { players, clauses });
-  const matches = parseMatches(seed.matches, { players, places, clauses, draws });
-  return { players, places, clauses, draws, matches };
-}
-
 export function createLocalRepositories(seed: LocalSeed = defaultSeed): Repositories {
   // Parse once, on first use. A bad seed rejects every call (→ the screen's error state)
   // instead of throwing during render and blanking the app.
-  let parsed: Promise<Parsed> | undefined;
-  const load = () => {
+  let parsed: Promise<Club> | undefined;
+  return clubRepositories(() => {
     parsed ??= new Promise((resolve) => {
-      resolve(parseSeed(seed));
+      resolve(parseClub(seed));
     });
     return parsed;
-  };
-
-  return {
-    players: { list: async () => (await load()).players },
-    places: { list: async () => (await load()).places },
-    clauses: { list: async () => (await load()).clauses },
-    draws: {
-      list: async () => (await load()).draws,
-      get: async (id) => (await load()).draws.find((d) => d.id === id) ?? null,
-    },
-    matches: {
-      list: async () => (await load()).matches,
-      get: async (id) => (await load()).matches.find((m) => m.id === id) ?? null,
-    },
-  };
+  });
 }

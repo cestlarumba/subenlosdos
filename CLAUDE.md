@@ -3,7 +3,7 @@
 Private, invite-only padel tracker for 4 friends. Will live at `subenlosdos.com`.
 Mobile-first PWA: same codebase serves the website and the installable app.
 
-**Current phase: local-only.** The app runs with `npm run dev`, data comes from JSON in `data/` through the repository layer, auth is faked. A local Supabase (Docker) holds the real schema; the app moves onto it next (#39). No cloud infra until the `Deploy` milestone.
+**Current phase: local-only.** The app runs with `npm run dev`, data comes from JSON in `data/` through the repository layer, auth is faked. A local Supabase (Docker) holds the real schema, and the app can read from it (`VITE_DATA_SOURCE=supabase`); writes come next (#39). No cloud infra until the `Deploy` milestone.
 
 Read before working:
 
@@ -66,10 +66,12 @@ Needs Docker running and the Supabase CLI (pinned version: see `docs/decisions.m
 | `supabase db reset`          | Rebuild the local DB: all migrations, then `supabase/seed.sql`                |
 | `npm run db:seed`            | Regenerate `supabase/seed.sql` from `data/*.json` (then `db reset`)           |
 | `npm run db:test`            | Database tests (`supabase/tests/`, pgTAP): access rules and integrity         |
-| `npm run db:types`           | Regenerate `src/data/supabase/database.types.ts` after a migration            |
+| `npm run db:types`           | Regenerate `src/supabase/database.types.ts` after a migration                 |
 | `supabase migration new <n>` | New migration file. Run it with `</dev/null` from scripts: it waits for input |
 
 Local logins: `<miguel|nete|alvaro|maxi>@subenlosdos.local`, password `suben-local` (Miguel is admin). Local only.
+
+**Run the app on the local database:** in `.env.local` set `VITE_DATA_SOURCE=supabase`, `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (from `supabase status`) and `VITE_DEV_LOGIN_PASSWORD=suben-local` (adds «Entrar como …» buttons). Without them the app uses the JSON data and the fake login. Integration tests against the local database: `SUPABASE_IT=1 npx vitest run integration`.
 
 ## Backlog / status
 

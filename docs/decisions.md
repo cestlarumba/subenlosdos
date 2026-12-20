@@ -224,3 +224,14 @@ Owner feedback on «A dedo»: sides couldn't be chosen, a mis-tap moved players 
 - **Access:** every signed-in member reads, only `players.role = 'admin'` writes (`is_admin()`, security definer). Grants are explicit in the migration; the cloud projects have "expose new tables automatically" **off** and "RLS on new tables" **on**.
 - **Seed generated from `data/*.json`** (`npm run db:seed`), with one local email/password login per player. Google sign-in arrives with the Deploy milestone.
 - **Database tests with pgTAP** (`supabase test db`, built into the CLI: no new dependency). Not in CI yet: that needs Docker + the CLI in the pipeline (Deploy milestone).
+
+## 2026-12-20 — The app on Supabase: reads and sign-in (#39, part 1)
+
+- **`@supabase/supabase-js` 2.120.0** (official client; 2.120.1 was under the 7-day cooldown). In its own build chunk, so it's cached across app releases.
+- **Data source is a setting** (`VITE_DATA_SOURCE`): `local` (JSON + fake login, the default, used by tests) or `supabase`. Screens don't know which.
+- **One shared client** (`src/supabase/client.ts`) for data and auth, so both see the same session.
+- **Rows go through the same parsers as the JSON** (`src/supabase/rows.ts` only renames and regroups), so validation lives in one place. Both adapters share `parseClub` and `clubRepositories`.
+- **Always live:** nothing is cached between screens; calls made at the same moment (one screen's hooks) share one round of queries.
+- **Role from the `players` row** of the signed-in user; the database enforces it anyway (RLS).
+- **Local logins as buttons** («Entrar como Miguel…») only when `VITE_DEV_LOGIN_PASSWORD` is set: never in the cloud, where the login screen only offers Google.
+- Rejected: one query per repository call (several identical round trips per screen); caching between screens (stale data on a shared phone).

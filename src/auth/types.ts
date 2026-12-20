@@ -8,9 +8,21 @@ export interface Session {
   readonly role: Role;
 }
 
+/** How to sign in. Omitted: the default for the adapter (fake: always works; later Google). */
+export interface SignInMethod {
+  readonly kind: 'password';
+  readonly email: string;
+  readonly password: string;
+}
+
 export interface AuthService {
   /** The current session, if any (e.g. restored after a reload). */
   getSession(): Promise<Session | null>;
-  signIn(): Promise<Session>;
+  signIn(method?: SignInMethod): Promise<Session>;
   signOut(): Promise<void>;
+  /**
+   * Calls `listener` when the session ends outside the app's own sign-out (another tab, expired
+   * or revoked). Returns an unsubscribe function. Optional: the fake adapter never expires.
+   */
+  onSignedOut?(listener: () => void): () => void;
 }
