@@ -5,6 +5,21 @@
 /** Locale for dates and numbers. */
 export const LOCALE = 'es-ES';
 
+/** Capitalised number words for small counts (feminine where it matters: «actas»). */
+const countWords = [
+  'Ninguna',
+  'Una',
+  'Dos',
+  'Tres',
+  'Cuatro',
+  'Cinco',
+  'Seis',
+  'Siete',
+  'Ocho',
+  'Nueve',
+  'Diez',
+];
+
 const plural = (n: number, one: string, many: string) => `${String(n)} ${n === 1 ? one : many}`;
 
 export const copy = {
@@ -12,14 +27,40 @@ export const copy = {
     established: 'EST. 2026 (POR FIN)',
     privateClub: 'Club privado · Solo socios',
     emblemAlt: 'Escudo de Suben los dos',
+    clubName: 'Suben los dos',
   },
-  placeholder: {
-    title: 'Suben los dos',
-    body: 'Aún no hay actas. Nadie ha subido los dos hoy.',
-    matchCount: (count: number) =>
-      count === 1 ? '1 acta en el libro.' : `${count} actas en el libro.`,
+  home: {
     loading: 'Abriendo el libro de actas…',
-    loadError: 'No se pudo abrir el libro de actas.',
+    loadError: 'No se pudo abrir el libro de actas. Prueba a recargar.',
+    greeting: (name: string) => `Buenas, ${name}.`,
+    /** Used when the signed-in account isn't linked to a player. */
+    fallbackName: 'socio',
+    empty: 'Aún no hay actas. Nadie ha subido los dos hoy.',
+    /** «Seis actas levantadas…»: words up to ten, digits after. */
+    summary: (count: number) => {
+      const amount =
+        count === 1
+          ? 'Un acta levantada'
+          : `${countWords[count] ?? String(count)} actas levantadas`;
+      return `${amount}. Nadie ha dimitido todavía.`;
+    },
+    draw: 'Sortear parejas y saque',
+    newMatch: 'Levantar acta',
+    presidentBadge: 'Presidente',
+    pendingTitle: (n: number) => `Sorteo pendiente · decreto nº ${String(n)}`,
+    versus: (a: string, b: string) => `${a} contra ${b}`,
+    latest: 'Última acta',
+    seeMatch: 'Ver en el libro',
+    table: 'La tabla',
+    seeTable: 'Ver todo',
+    /** Rotating footer wink (brief.md): one per day, in order. Add or edit freely. */
+    wink: (text: string) => `«${text}»`,
+    winks: [
+      'Y se cae el de enmedio.',
+      'La pared también juega.',
+      'Aquí nadie sube solo.',
+      'El que pierde, invita. Lo dice el reglamento.',
+    ],
   },
   nav: {
     label: 'Secciones',
@@ -39,7 +80,6 @@ export const copy = {
     checking: 'Comprobando el carné de socio…',
   },
   pages: {
-    home: { eyebrow: 'Club privado', title: 'Inicio' },
     draw: { eyebrow: 'El Sorteo', title: 'Decreto oficial' },
     matches: { eyebrow: 'Libro de actas', title: 'Actas' },
     standings: { eyebrow: 'Temporada', title: 'Clasificación' },

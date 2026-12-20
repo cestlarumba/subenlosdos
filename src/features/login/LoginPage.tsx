@@ -40,7 +40,7 @@ export function LoginPage() {
   return (
     <main className={styles.page}>
       <Emblem size={240} />
-      <h1 className={styles.title}>{copy.placeholder.title}</h1>
+      <h1 className={styles.title}>{copy.common.clubName}</h1>
       <p className={styles.eyebrow}>{copy.common.privateClub}</p>
 
       <div className={styles.actions}>

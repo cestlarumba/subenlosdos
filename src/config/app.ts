@@ -17,6 +17,14 @@ function readFakeRole(value: string | undefined): Role {
   return ROLES.find((role) => role === value) ?? 'admin';
 }
 
+/** Inicio layout tunables (docs/spec.md §4 Inicio). */
+export const HOME = {
+  /** Rows of «La tabla». */
+  tableRows: 4,
+  /** Emblem diameter next to the club name, in px. */
+  emblemSize: 44,
+} as const;
+
 export const appConfig = {
   clubName: 'Suben los dos',
   foundedYear: 2026,

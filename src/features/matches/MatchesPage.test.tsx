@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ROUTES } from '@/config/routes';
 import { copy } from '@/copy/es';
@@ -52,8 +52,11 @@ describe('Actas deep links', () => {
     renderRoute(`${ROUTES.matches}#m-0003`, seed());
     const card = await screen.findByRole('article', { name: 'ACTA Nº 3' });
     expect(card).toHaveAttribute('id', 'm-0003');
-    expect(scroll.mock.contexts).toContain(card);
-    expect(card).toHaveFocus();
+    // The scroll runs in an effect after the cards render.
+    await waitFor(() => {
+      expect(scroll.mock.contexts).toContain(card);
+      expect(card).toHaveFocus();
+    });
   });
 
   it('still shows the list when the hash is malformed', async () => {

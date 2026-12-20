@@ -5,6 +5,7 @@ import {
   formatShortDate,
   formatSigned,
   formatTime,
+  formatWeekdayDate,
 } from './format';
 
 describe('format', () => {
@@ -17,6 +18,10 @@ describe('format', () => {
   it('formats decree dates with a Roman month', () => {
     expect(formatDecreeDate(new Date(2026, 11, 20))).toBe('20 · XII · 2026');
     expect(formatDecreeDate(new Date(2027, 0, 3))).toBe('3 · I · 2027');
+  });
+
+  it('formats the home eyebrow date', () => {
+    expect(formatWeekdayDate(new Date(2026, 11, 20))).toBe('Domingo, 20 de diciembre');
   });
 
   it('formats the time of a local date-time', () => {
