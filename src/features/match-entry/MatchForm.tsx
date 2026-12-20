@@ -243,7 +243,8 @@ export function MatchForm({
         >
           <option value="">{copy.matchEntry.placePrompt}</option>
           {places
-            .filter((p) => p.active)
+            // An acta being corrected keeps its place even if it has since been retired.
+            .filter((p) => p.active || p.id === draft.placeId)
             .map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}

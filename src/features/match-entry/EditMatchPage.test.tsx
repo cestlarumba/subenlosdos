@@ -2,9 +2,12 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { editMatchHref, matchHref } from '@/config/routes';
 import { copy } from '@/copy/es';
-import { createLocalRepositories } from '@/data/local/localRepositories';
+import { createLocalRepositories, defaultSeed } from '@/data/local/localRepositories';
 import type { MatchId } from '@/domain/types';
 import { renderRoute, stubAuth } from '@/test/renderRoute';
+
+/** The seed's places, parsed (typed), to derive a variant from. */
+const repositoriesPlaces = () => createLocalRepositories().places.list();
 
 describe('Corregir acta', () => {
   it('opens the acta prefilled and saves the correction over it', async () => {
@@ -52,5 +55,17 @@ describe('Corregir acta', () => {
     });
     await screen.findByRole('heading', { level: 1 });
     expect(router.state.location.pathname).not.toBe(editMatchHref('m-0006'));
+  });
+
+  it("keeps the acta's place on offer even if it has been retired since", async () => {
+    const repositories = createLocalRepositories({
+      ...defaultSeed,
+      places: (await repositoriesPlaces()).map((p) =>
+        p.id === 'pl-polideportivo' ? { ...p, active: false } : p,
+      ),
+    });
+    renderRoute(editMatchHref('m-0006'), { repositories, auth: stubAuth('admin') });
+    const place = await screen.findByRole('combobox', { name: copy.matchEntry.place });
+    expect(place).toHaveDisplayValue('El Polideportivo');
   });
 });

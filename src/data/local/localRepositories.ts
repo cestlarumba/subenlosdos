@@ -22,7 +22,8 @@ import type { Repositories } from '../repositories';
 
 export type LocalSeed = RawClub;
 
-const defaultSeed: LocalSeed = {
+/** The committed JSON seed (tests derive variants from it). */
+export const defaultSeed: LocalSeed = {
   players: playersFile.players,
   places: placesFile.places,
   clauses: clausesFile.clauses,
