@@ -5,6 +5,7 @@
  */
 import { copy } from '@/copy/es';
 import { formatShortDate, formatTime } from '@/copy/format';
+import type { Labels } from '@/domain/labels';
 import { other, teamOf, winnerOf } from '@/domain/match';
 import { isSuperTiebreakSet, type Side } from '@/domain/scoring';
 import type { ClauseId, Match, PlaceId, PlayerId, SetScore } from '@/domain/types';
@@ -34,18 +35,12 @@ export interface MatchView {
   readonly spoken: string;
 }
 
-export type Labels<Id extends string> = ReadonlyMap<Id, string>;
-
 /** Names of everything a match refers to, by id. */
 export interface MatchLabels {
   readonly players: Labels<PlayerId>;
   readonly places: Labels<PlaceId>;
   readonly clauses: Labels<ClauseId>;
 }
-
-export const labelsById = <Id extends string>(
-  items: readonly { readonly id: Id; readonly name: string }[],
-): Labels<Id> => new Map(items.map((i) => [i.id, i.name]));
 
 function teamNames(match: Match, side: Side, players: Labels<PlayerId>): string {
   const [first, second] = teamOf(match, side).map(

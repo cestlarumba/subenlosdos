@@ -36,6 +36,14 @@ export function formatTime(localDateTime: string): string {
   return localDateTime.slice(11, 16);
 }
 
+const ROMAN_MONTHS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+
+/** «20 · XII · 2026», the decree's official date style. */
+export function formatDecreeDate(date: Date): string {
+  const month = ROMAN_MONTHS[date.getMonth()] ?? '';
+  return `${String(date.getDate())} · ${month} · ${String(date.getFullYear())}`;
+}
+
 /** «67 %» from a 0–1 rate. */
 export function formatPercent(rate: number): string {
   return new Intl.NumberFormat(LOCALE, { style: 'percent', maximumFractionDigits: 0 }).format(rate);

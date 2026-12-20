@@ -1,10 +1,22 @@
-import { formatLongDate, formatPercent, formatShortDate, formatSigned, formatTime } from './format';
+import {
+  formatDecreeDate,
+  formatLongDate,
+  formatPercent,
+  formatShortDate,
+  formatSigned,
+  formatTime,
+} from './format';
 
 describe('format', () => {
   it('formats short dates like the mockups, without time-zone drift', () => {
     expect(formatShortDate('2026-12-17')).toBe('Jue 17 dic');
     expect(formatShortDate('2026-11-29')).toBe('Dom 29 nov');
     expect(formatShortDate('2026-12-17T23:45')).toBe('Jue 17 dic');
+  });
+
+  it('formats decree dates with a Roman month', () => {
+    expect(formatDecreeDate(new Date(2026, 11, 20))).toBe('20 · XII · 2026');
+    expect(formatDecreeDate(new Date(2027, 0, 3))).toBe('3 · I · 2027');
   });
 
   it('formats the time of a local date-time', () => {

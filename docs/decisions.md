@@ -179,3 +179,12 @@ Rejected: saving every re-roll (inflates decree numbers, no use); clauses as a c
 - **Places and clauses share one shape** (`id`, `name`, `active`) and one parser. Inactive entries still resolve, so history keeps its labels.
 - **A match settling a draw must have the draw's pairs** (either order), and a draw settles at most one match. Checked at the data boundary.
 - **The parser is split per entity** (`src/data/parse/`) with shared primitives, instead of one growing file.
+
+## 2026-12-20 — El Sorteo implementation (#12)
+
+- **Randomness is a parameter** (`Random = () => number`) of every draw function; the page uses `Math.random` read at call time, so tests stub it.
+- **«Menos repetidas» weighs the three possible splits** of the four players by 1 / (times played + 1), then randomises which pair is A and the order inside each pair (that order decides «derecha» when extras are on).
+- **«A dedo» is admin-only** (`DRAW.adminOnlyModes`): the admin marks the two players of Pareja A; re-rolls keep those pairs and only re-roll the extras.
+- **Changing a setting re-rolls immediately**; nothing is saved until «Aceptar sorteo», which stays disabled until the local database step.
+- **The decree number shown is the next one** (highest saved + 1); it doesn't change on re-roll because re-rolls aren't saved.
+- Not in this PR: the «Sorteo pendiente» card (Inicio, #36) and «Levantar acta con este sorteo» (needs a saved draw and #9).

@@ -1,0 +1,113 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { ROUTES } from '@/config/routes';
+import { copy } from '@/copy/es';
+import { createLocalRepositories } from '@/data/local/localRepositories';
+import { player } from '@/test/fixtures';
+import { renderRoute, stubAuth, stubRepositories } from '@/test/renderRoute';
+
+const seed = (role: 'admin' | 'member' = 'admin') => ({
+  repositories: createLocalRepositories(),
+  auth: stubAuth(role),
+});
+
+const decree = () => screen.findByRole('article', { name: /DECRETO Nº/ });
+
+async function pairs(): Promise<[HTMLElement, HTMLElement]> {
+  const [a, b] = within(await decree()).getAllByRole('list');
+  if (!a || !b) throw new Error('decree without two pairs');
+  return [a, b];
+}
+
+const lines = (pair: HTMLElement) =>
+  within(pair)
+    .getAllByRole('listitem')
+    .map((li) => li.textContent);
+
+/** Rolls of 0 everywhere: first split (Miguel & Ñete vs Álvaro & Maxi), no swaps. */
+function fixRandom(value = 0) {
+  vi.spyOn(Math, 'random').mockReturnValue(value);
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('El Sorteo', () => {
+  it('decrees the next number with pairs, sides and extras', async () => {
+    fixRandom();
+    renderRoute(ROUTES.draw, seed());
+    const card = await decree();
+
+    // Seed has three accepted draws.
+    expect(within(card).getByRole('heading', { name: 'DECRETO Nº 4' })).toBeVisible();
+    const [pairA, pairB] = await pairs();
+    expect(lines(pairA)).toEqual(['Miguelderecha', 'Ñeterevés']);
+    expect(lines(pairB)).toEqual(['Álvaroderecha', 'Maxirevés']);
+    expect(within(card).getByText(copy.draw.server).nextSibling).toHaveTextContent('Miguel');
+    expect(within(card).getByText(copy.draw.sidePick).nextSibling).toHaveTextContent('Pareja B');
+    expect(within(card).getByText('Punto de oro')).toBeVisible();
+    // Miguel & Ñete vs Álvaro & Maxi was played twice in the seed.
+    expect(screen.getByText('2 veces')).toBeVisible();
+  });
+
+  it('drops sides and extras when they are switched off', async () => {
+    renderRoute(ROUTES.draw, seed());
+    await decree();
+    await userEvent.click(screen.getByRole('checkbox', { name: copy.draw.extras }));
+
+    const card = await decree();
+    expect(within(card).queryByText(copy.draw.server)).not.toBeInTheDocument();
+    expect(within(card).queryByText(copy.draw.drive)).not.toBeInTheDocument();
+  });
+
+  it('re-rolls on «Volver a sortear»', async () => {
+    fixRandom(0);
+    renderRoute(ROUTES.draw, seed());
+    await decree();
+    fixRandom(0.99);
+    await userEvent.click(screen.getByRole('button', { name: copy.draw.reroll }));
+
+    // 0.99: last split (Miguel & Maxi vs Ñete & Álvaro), pairs and members swapped.
+    const [pairA] = await pairs();
+    expect(lines(pairA)).toEqual(['Ñetederecha', 'Álvarorevés']);
+  });
+
+  it('lets the admin pick the pairs «A dedo» and keeps them on re-roll', async () => {
+    renderRoute(ROUTES.draw, seed());
+    await decree();
+    await userEvent.click(screen.getByRole('button', { name: copy.draw.modes.manual }));
+    expect(screen.getByText(copy.draw.manualPrompt)).toBeVisible();
+    expect(screen.getByRole('button', { name: copy.draw.reroll })).toBeDisabled();
+
+    const picker = screen.getByRole('group', { name: copy.draw.manualLabel });
+    await userEvent.click(within(picker).getByRole('button', { name: 'Miguel' }));
+    await userEvent.click(within(picker).getByRole('button', { name: 'Maxi' }));
+    await userEvent.click(screen.getByRole('button', { name: copy.draw.reroll }));
+
+    const [pairA] = await pairs();
+    expect(within(pairA).getByText('Miguel')).toBeVisible();
+    expect(within(pairA).getByText('Maxi')).toBeVisible();
+  });
+
+  it('shows «Aceptar sorteo» to the admin, disabled until the club has storage', async () => {
+    renderRoute(ROUTES.draw, seed());
+    await decree();
+    const accept = screen.getByRole('button', { name: copy.draw.accept });
+    expect(accept).toBeDisabled();
+    expect(accept).toHaveAccessibleDescription(copy.draw.acceptSoon);
+  });
+
+  it('hides «A dedo» and «Aceptar sorteo» from members', async () => {
+    renderRoute(ROUTES.draw, seed('member'));
+    await decree();
+    expect(screen.queryByRole('button', { name: copy.draw.modes.manual })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: copy.draw.accept })).not.toBeInTheDocument();
+  });
+
+  it('explains when the club does not have exactly four members', async () => {
+    const players = [player('a'), player('b'), player('c')];
+    renderRoute(ROUTES.draw, { repositories: stubRepositories({ players }) });
+    expect(await screen.findByText(copy.draw.needPlayers(4, 3))).toBeVisible();
+  });
+});

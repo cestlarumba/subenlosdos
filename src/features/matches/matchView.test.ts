@@ -1,6 +1,7 @@
 import { clause, match, place, player, sets, TEST_PLACE_ID } from '@/test/fixtures';
 import type { ClauseId } from '@/domain/types';
-import { labelsById, toMatchView } from './matchView';
+import { labelsById } from '@/domain/labels';
+import { toMatchView } from './matchView';
 
 const names = {
   players: labelsById([
