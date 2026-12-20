@@ -42,10 +42,14 @@ async function fetchClub(client: ClubClient): Promise<Club> {
   });
 }
 
-export function createSupabaseRepositories(client: ClubClient): Repositories {
+/**
+ * `getClient` is called on first use, inside the async load: missing settings reject (→ the
+ * screen's error state) instead of throwing during render.
+ */
+export function createSupabaseRepositories(getClient: () => ClubClient): Repositories {
   let inFlight: Promise<Club> | undefined;
   return clubRepositories(() => {
-    inFlight ??= fetchClub(client).finally(() => {
+    inFlight ??= (async () => fetchClub(getClient()))().finally(() => {
       inFlight = undefined;
     });
     return inFlight;

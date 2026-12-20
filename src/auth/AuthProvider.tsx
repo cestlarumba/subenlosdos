@@ -35,6 +35,16 @@ export function AuthProvider({ children, service }: AuthProviderProps) {
     };
   }, [auth]);
 
+  // A session that ends elsewhere (another tab, expired) sends the app back to the login.
+  useEffect(
+    () =>
+      auth.onSignedOut?.(() => {
+        latest.current += 1;
+        setState({ status: 'signed-out' });
+      }),
+    [auth],
+  );
+
   const value = useMemo<AuthContextValue>(
     () => ({
       state,

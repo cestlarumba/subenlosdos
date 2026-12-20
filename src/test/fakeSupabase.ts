@@ -44,7 +44,20 @@ export function fakeSupabase({ tables = {}, failing, userId = null }: FakeOption
     return builder;
   };
 
+  const listeners: ((event: string) => void)[] = [];
   const auth = {
+    onAuthStateChange: (listener: (event: string) => void) => {
+      listeners.push(listener);
+      return {
+        data: {
+          subscription: {
+            unsubscribe: () => {
+              listeners.splice(listeners.indexOf(listener), 1);
+            },
+          },
+        },
+      };
+    },
     getSession: () =>
       Promise.resolve({
         data: { session: signedIn ? { user: { id: signedIn } } : null },
@@ -65,5 +78,10 @@ export function fakeSupabase({ tables = {}, failing, userId = null }: FakeOption
     },
   };
 
-  return { client: { from: query, auth } as unknown as ClubClient, calls };
+  /** Simulates Supabase reporting an auth event (e.g. SIGNED_OUT from another tab). */
+  const emit = (event: string) => {
+    for (const listener of [...listeners]) listener(event);
+  };
+
+  return { client: { from: query, auth } as unknown as ClubClient, calls, emit, listeners };
 }

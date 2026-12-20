@@ -2,6 +2,12 @@ import { fakeSupabase } from '@/test/fakeSupabase';
 import { DataError } from '../parse';
 import { createSupabaseRepositories } from './supabaseRepositories';
 
+/** One fake per adapter: the adapter asks for its client on every call. */
+const once = (options: Parameters<typeof fakeSupabase>[0]) => {
+  const { client } = fakeSupabase(options);
+  return () => client;
+};
+
 const players = ['a', 'b', 'c', 'd'].map((id) => ({
   id,
   name: id.toUpperCase(),
@@ -37,7 +43,7 @@ const tables = {
 
 describe('createSupabaseRepositories', () => {
   it('reads the club through the same parsers as the JSON data', async () => {
-    const repos = createSupabaseRepositories(fakeSupabase({ tables }).client);
+    const repos = createSupabaseRepositories(once({ tables }));
     const [match] = await repos.matches.list();
     expect(match).toMatchObject({
       playedAt: '2026-12-20T19:30',
@@ -53,7 +59,7 @@ describe('createSupabaseRepositories', () => {
 
   it('shares one round of queries between simultaneous calls, then reads live again', async () => {
     const fake = fakeSupabase({ tables });
-    const repos = createSupabaseRepositories(fake.client);
+    const repos = createSupabaseRepositories(() => fake.client);
     await Promise.all([repos.players.list(), repos.matches.list(), repos.places.list()]);
     expect(fake.calls.select).toBe(6);
     await repos.players.list();
@@ -61,13 +67,20 @@ describe('createSupabaseRepositories', () => {
   });
 
   it('rejects with the table name when a read fails', async () => {
-    const repos = createSupabaseRepositories(fakeSupabase({ tables, failing: 'draws' }).client);
+    const repos = createSupabaseRepositories(once({ tables, failing: 'draws' }));
     await expect(repos.players.list()).rejects.toThrow('Reading draws: boom');
+  });
+
+  it('rejects, instead of throwing, when the client cannot be created', async () => {
+    const repos = createSupabaseRepositories(() => {
+      throw new Error('missing settings');
+    });
+    await expect(repos.players.list()).rejects.toThrow('missing settings');
   });
 
   it('rejects bad rows at the boundary', async () => {
     const broken = { ...tables, match_sets: [] };
-    const repos = createSupabaseRepositories(fakeSupabase({ tables: broken }).client);
+    const repos = createSupabaseRepositories(once({ tables: broken }));
     await expect(repos.matches.list()).rejects.toThrow(DataError);
   });
 });

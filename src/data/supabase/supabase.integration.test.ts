@@ -19,10 +19,10 @@ describe.runIf(import.meta.env.SUPABASE_IT === '1')('local Supabase', () => {
     const client = createClient<Database>(LOCAL.url, LOCAL.key, {
       auth: { persistSession: false },
     });
-    const repos = createSupabaseRepositories(client);
+    const repos = createSupabaseRepositories(() => client);
     await expect(repos.matches.list()).rejects.toThrow(/Reading/);
 
-    const session = await createSupabaseAuth(client).signIn(LOCAL.login);
+    const session = await createSupabaseAuth(() => client).signIn(LOCAL.login);
     expect(session.role).toBe('member');
     expect((await repos.matches.list()).length).toBeGreaterThan(0);
     expect((await repos.players.list()).map((p) => p.name)).toContain('Ñete');

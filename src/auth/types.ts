@@ -20,4 +20,9 @@ export interface AuthService {
   getSession(): Promise<Session | null>;
   signIn(method?: SignInMethod): Promise<Session>;
   signOut(): Promise<void>;
+  /**
+   * Calls `listener` when the session ends outside the app's own sign-out (another tab, expired
+   * or revoked). Returns an unsubscribe function. Optional: the fake adapter never expires.
+   */
+  onSignedOut?(listener: () => void): () => void;
 }

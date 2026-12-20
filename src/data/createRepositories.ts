@@ -7,7 +7,7 @@ import { createSupabaseRepositories } from './supabase/supabaseRepositories';
 /** One factory per data source (config: appConfig.dataSource). */
 const factories: Record<DataSource, () => Repositories> = {
   local: () => createLocalRepositories(),
-  supabase: () => createSupabaseRepositories(getSupabase()),
+  supabase: () => createSupabaseRepositories(getSupabase),
 };
 
 export function createRepositories(source: DataSource): Repositories {
