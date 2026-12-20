@@ -95,3 +95,13 @@ Newest at the bottom. Format: context → decision → why → alternatives reje
   - `actions/checkout` with `persist-credentials: false`; workflows declare minimal `permissions`.
   - **Dependabot** (actions + npm), weekly, grouped, with a **7-day cooldown** so only releases that have been public a while are proposed.
 - **Trade-off:** less readable than `@v6`, update PRs to review. Worth it for repos holding deploy secrets.
+
+## 2026-12-20 — Local-first: no infrastructure until the app works
+- **Decision:** Build v1 to run entirely locally. Data from JSON files in `data/` behind a repository interface; fake auth (always signed in as a configured user). Infra issues (#3, #4, #5, #7, #13, #23) move to a new `Deploy` milestone.
+- **Why:** Owner has no Supabase/Cloudflare accounts yet and wants to see the app working first. The repository/auth interfaces make the later switch an adapter change, not a rewrite.
+- **Local DB:** a local Supabase (CLI + Docker, no account needed) is the next step the owner will do; until then the app is read-only.
+- **Consequence:** stats are computed in the app (pure TS) instead of SQL views. Fine for 4 players and keeps one implementation for both adapters.
+
+## 2026-12-20 — Spec, design and engineering docs
+- `docs/spec.md` (behaviour + rules, with ⚠️ assumptions chosen while the owner was away), `docs/design.md` (tokens/components/assets, mockup link), `docs/engineering.md` (structure and standards). Brand assets moved to `assets/brand/` with transparent variants of the logo and seal.
+- Fonts will be self-hosted (no Google Fonts CDN) so the PWA works offline and makes no third-party requests.

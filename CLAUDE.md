@@ -1,9 +1,14 @@
 # Suben los dos
 
-Private, invite-only padel tracker for 4 friends. Live at `subenlosdos.com`.
+Private, invite-only padel tracker for 4 friends. Will live at `subenlosdos.com`.
 Mobile-first PWA: same codebase serves the website and the installable app.
 
-- Design, voice, copy: **`brief.md`** (read before any UI work). Logo: `logo.webp` — pull colour tokens from it.
+**Current phase: local-only.** The app runs with `npm run dev`, data comes from JSON in `data/` through the repository layer, auth is faked. No cloud infra until the `Deploy` milestone.
+
+Read before working:
+- **`docs/spec.md`**: what the app does, the game rules, the open ⚠️ assumptions.
+- **`docs/engineering.md`**: how code is structured and written. **Follow it.**
+- **`docs/design.md`**: tokens, components, assets (`assets/brand/`). Voice: **`brief.md`**.
 - Why things are the way they are: **`docs/decisions.md`**. Add an entry for every non-obvious decision.
 - How work flows (issues → branch → PR → preview → merge): **`docs/workflow.md`**. Follow it.
 
@@ -19,6 +24,7 @@ Mobile-first PWA: same codebase serves the website and the installable app.
 | Keep-alive | Cloudflare Cron Worker pinging Supabase every few days (free tier pauses after 7 idle days) |
 
 ## Rules
+- **Work like a senior engineer** (`docs/engineering.md`): one clear responsibility per file (no monoliths, no pointless one-liners), pure tested domain logic, thin UI, data and auth behind interfaces, no magic values: rules in `src/config/`, every string in `src/copy/es.ts`, styling via tokens. Reuse when it pays; don't over-engineer.
 - **All UI copy is Spanish.** Code, comments, commits, docs in English.
 - **Mobile-first, one-handed.** Design for a phone at the court; desktop is a bonus.
 - **PWA constraints:** no reliance on the browser back button (installed iOS app has none) — every screen has in-app navigation; respect safe-area insets; cache only the app shell, always fetch data live; show an "update available" prompt rather than silently serving stale builds.
@@ -30,14 +36,11 @@ Mobile-first PWA: same codebase serves the website and the installable app.
 - **Supply chain:** pin GitHub Actions to full commit SHAs (`@<sha> # vX.Y.Z`), npm deps exact + lockfile, CI uses `npm ci --ignore-scripts` and local binaries, never `npx <remote pkg>` in CI. Updates come via Dependabot (7-day cooldown).
 - GitHub: use the `gh` CLI. Git transport is SSH.
 
-## Domain model (initial)
-- `profiles` (user_id, display name, role)
-- `players` (id, name, avatar, user_id)
-- `matches` (id, played_at, team_a [2 players], team_b [2 players], winner, modifiers, notes)
-- `sets` (match_id, set_no, games_a, games_b, optional tie-break)
+## Domain model
+See `docs/spec.md` §2 (players, matches with sets; winner derived, never stored).
 
 ## Commands
 _To be filled in when the app is scaffolded._
 
 ## Backlog / status
-Tracked in GitHub Issues (milestone `v1`, label `later` for parked ideas). Parked for later: El Sorteo randomizer extras (sides, serve, golden point, 1-0 head start, beers), push notifications, offline score entry.
+Tracked in GitHub Issues: milestone `v1` = working local app; milestone `Deploy` = cloud infra + pipeline; label `later` = parked ideas. Parked for later: El Sorteo randomizer extras (sides, serve, golden point, 1-0 head start, beers), push notifications, offline score entry.
