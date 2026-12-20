@@ -1,12 +1,247 @@
+import { useMemo, useReducer, useState } from 'react';
+import { useSearchParams } from 'react-router';
+import { QUERY } from '@/config/routes';
+import { MATCH_FORMATS } from '@/config/rules';
 import { copy } from '@/copy/es';
+import { formatShortDate } from '@/copy/format';
+import { combineResources, useClauses, useDraws, useMatches, usePlaces, usePlayers } from '@/data';
+import { pendingDraws } from '@/domain/draw';
+import { labelsById } from '@/domain/labels';
+import type { Clause, Draw, Match, Place, Player, PlayerId, Team } from '@/domain/types';
+import { Button } from '@/ui/Button';
+import { Chip } from '@/ui/Chip';
 import { PageHeader } from '@/ui/PageHeader';
-import { PagePlaceholder } from '@/ui/PagePlaceholder';
+import {
+  draftReducer,
+  initialDraft,
+  missingFields,
+  pairingOf,
+  verdictFor,
+  type MatchDraft,
+} from './draft';
+import { ScoreCard } from './ScoreCard';
+import styles from './NewMatchPage.module.css';
+
+interface FormData {
+  readonly players: readonly Player[];
+  readonly matches: readonly Match[];
+  readonly places: readonly Place[];
+  readonly clauses: readonly Clause[];
+  readonly draws: readonly Draw[];
+}
+
+const nextMatchNumber = (matches: readonly Match[]) =>
+  Math.max(0, ...matches.map((m) => m.number)) + 1;
+
+function MatchForm({ players, matches, places, clauses, draws }: FormData) {
+  const [params] = useSearchParams();
+  const pending = useMemo(() => pendingDraws(draws, matches), [draws, matches]);
+  const [draft, dispatch] = useReducer(draftReducer, undefined, (): MatchDraft => {
+    const start = initialDraft(new Date());
+    const draw = pending.find((d) => d.id === params.get(QUERY.draw));
+    return draw ? draftReducer(start, { type: 'useDraw', draw }) : start;
+  });
+  const [number] = useState(() => nextMatchNumber(matches));
+
+  const ids = useMemo(() => players.map((p) => p.id), [players]);
+  const names = useMemo(() => labelsById(players), [players]);
+  const pairing = pairingOf(draft, ids);
+  const verdict = verdictFor(draft, pairing, names);
+  const missing = missingFields(draft, pairing, verdict);
+  const name = (id: PlayerId) => names.get(id) ?? copy.teams.unknownPlayer;
+  const teamName = (team: Team | undefined) =>
+    team ? copy.teams.pair(name(team[0]), name(team[1])) : copy.matchEntry.pendingTeam;
+
+  return (
+    <form
+      className={styles.form}
+      onSubmit={(e) => {
+        e.preventDefault();
+      }}
+    >
+      <PageHeader
+        eyebrow={copy.matchEntry.eyebrow(number, formatShortDate(draft.playedAt))}
+        title={copy.pages.newMatch.title}
+      />
+
+      {pending.length > 0 && (
+        <div role="group" aria-label={copy.matchEntry.originLabel} className={styles.chips}>
+          <Chip
+            pressed={draft.drawId === null}
+            onClick={() => {
+              dispatch({ type: 'manual' });
+            }}
+          >
+            {copy.matchEntry.manual}
+          </Chip>
+          {pending.map((d) => (
+            <Chip
+              key={d.id}
+              pressed={draft.drawId === d.id}
+              onClick={() => {
+                dispatch({ type: 'useDraw', draw: d });
+              }}
+            >
+              {copy.matchEntry.fromDraw(d.number)}
+            </Chip>
+          ))}
+        </div>
+      )}
+
+      <div className={styles.field}>
+        <div role="group" aria-label={copy.matchEntry.teamsLabel} className={styles.chips}>
+          {players.map((p) => (
+            <Chip
+              key={p.id}
+              pressed={draft.chosenA.includes(p.id)}
+              disabled={draft.drawId !== null}
+              onClick={() => {
+                dispatch({ type: 'togglePlayer', id: p.id });
+              }}
+            >
+              {p.name}
+            </Chip>
+          ))}
+        </div>
+        <p className={styles.hint}>
+          {draft.drawId ? copy.matchEntry.teamsLocked : copy.matchEntry.teamsHint}
+        </p>
+      </div>
+
+      <ScoreCard
+        teamNames={{ A: teamName(pairing?.teamA), B: teamName(pairing?.teamB) }}
+        sets={draft.sets}
+        format={draft.format}
+        dispatch={dispatch}
+      />
+
+      <div className={styles.verdict} role="status" aria-labelledby="verdict-label">
+        <span id="verdict-label">{copy.matchEntry.resultLabel}</span>
+        <strong>{verdict.text}</strong>
+      </div>
+
+      <div role="group" aria-label={copy.matchEntry.formatLabel} className={styles.field}>
+        <span className={styles.label}>{copy.matchEntry.formatLabel}</span>
+        <div className={styles.chips}>
+          {MATCH_FORMATS.map((format) => (
+            <Chip
+              key={format}
+              pressed={draft.format === format}
+              onClick={() => {
+                dispatch({ type: 'format', format });
+              }}
+            >
+              {copy.matchEntry.formats[format]}
+            </Chip>
+          ))}
+        </div>
+      </div>
+
+      <label className={styles.field}>
+        <span className={styles.label}>{copy.matchEntry.playedAt}</span>
+        <input
+          type="datetime-local"
+          className={styles.input}
+          value={draft.playedAt}
+          onChange={(e) => {
+            dispatch({ type: 'playedAt', value: e.target.value });
+          }}
+        />
+      </label>
+
+      <label className={styles.field}>
+        <span className={styles.label}>{copy.matchEntry.place}</span>
+        <select
+          className={styles.input}
+          value={draft.placeId ?? ''}
+          onChange={(e) => {
+            const place = places.find((p) => p.id === e.target.value);
+            dispatch({ type: 'place', id: place?.id ?? null });
+          }}
+        >
+          <option value="">{copy.matchEntry.placePrompt}</option>
+          {places
+            .filter((p) => p.active)
+            .map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+        </select>
+      </label>
+
+      <label className={styles.field}>
+        <span className={styles.label}>{copy.matchEntry.clause}</span>
+        <select
+          className={styles.input}
+          value={draft.clauseId ?? ''}
+          onChange={(e) => {
+            const clause = clauses.find((c) => c.id === e.target.value);
+            dispatch({ type: 'clause', id: clause?.id ?? null });
+          }}
+        >
+          <option value="">{copy.draw.noClause}</option>
+          {clauses
+            .filter((c) => c.active || c.id === draft.clauseId)
+            .map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+        </select>
+      </label>
+
+      <label className={styles.field}>
+        <span className={styles.label}>{copy.matchEntry.note}</span>
+        <textarea
+          rows={2}
+          className={styles.input}
+          placeholder={copy.matchEntry.notePlaceholder}
+          value={draft.note}
+          onChange={(e) => {
+            dispatch({ type: 'note', value: e.target.value });
+          }}
+        />
+      </label>
+
+      <div className={styles.actions}>
+        <Button type="submit" className={styles.save} disabled aria-describedby="save-status">
+          {copy.matchEntry.save}
+        </Button>
+        <p id="save-status" className={styles.hint}>
+          {missing.length > 0
+            ? copy.matchEntry.missingList(missing.map((m) => copy.matchEntry.missing[m]))
+            : copy.matchEntry.saveSoon}
+        </p>
+      </div>
+    </form>
+  );
+}
 
 export function NewMatchPage() {
+  const data = combineResources(usePlayers(), useMatches(), usePlaces(), useClauses(), useDraws());
+  if (data.status === 'loading') {
+    return (
+      <p className={styles.message} role="status">
+        {copy.matchEntry.loading}
+      </p>
+    );
+  }
+  if (data.status === 'error') {
+    return (
+      <p className={styles.message} role="alert">
+        {copy.matchEntry.loadError}
+      </p>
+    );
+  }
+  const [players, matches, places, clauses, draws] = data.data;
   return (
-    <>
-      <PageHeader eyebrow={copy.pages.newMatch.eyebrow} title={copy.pages.newMatch.title} />
-      <PagePlaceholder message={copy.pages.comingSoon} />
-    </>
+    <MatchForm
+      players={players}
+      matches={matches}
+      places={places}
+      clauses={clauses}
+      draws={draws}
+    />
   );
 }

@@ -3,7 +3,7 @@ import { useIsAdmin } from '@/auth';
 import { PLAYERS_PER_MATCH } from '@/config/rules';
 import { copy } from '@/copy/es';
 import { combineResources, useClauses, useDraws, useMatches, usePlayers } from '@/data';
-import { nextDrawNumber } from '@/domain/draw';
+import { nextDrawNumber, toggleChoice } from '@/domain/draw';
 import { labelsById } from '@/domain/labels';
 import { defaultRandom } from '@/domain/random';
 import type { Clause, Draw, Match, Player } from '@/domain/types';
@@ -12,13 +12,7 @@ import { PageHeader } from '@/ui/PageHeader';
 import { DecreeCard } from './DecreeCard';
 import { toDecreeView } from './decreeView';
 import { DrawControls } from './DrawControls';
-import {
-  decreeFor,
-  initialSettings,
-  modesFor,
-  toggleManual,
-  type DrawSettings,
-} from './drawSettings';
+import { decreeFor, initialSettings, modesFor, type DrawSettings } from './drawSettings';
 import styles from './DrawPage.module.css';
 
 interface BoardProps {
@@ -69,7 +63,7 @@ function DrawBoard({ players, matches, clauses, draws }: BoardProps) {
           apply({ ...settings, withExtras });
         }}
         onToggleManual={(id) => {
-          apply({ ...settings, manualA: toggleManual(settings.manualA, id) });
+          apply({ ...settings, manualA: toggleChoice(settings.manualA, id) });
         }}
       />
 

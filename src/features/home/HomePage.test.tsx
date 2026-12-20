@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { ROUTES } from '@/config/routes';
+import { QUERY, ROUTES } from '@/config/routes';
 import { copy } from '@/copy/es';
 import { createLocalRepositories } from '@/data/local/localRepositories';
 import type { UserId } from '@/domain/types';
@@ -47,11 +47,15 @@ describe('Inicio', () => {
     expect(within(leader).getByRole('rowheader')).toHaveTextContent('Álvaro');
   });
 
-  it('offers «Levantar acta» to the admin only', async () => {
+  it('offers «Levantar acta» to the admin, also for the pending draw', async () => {
     renderRoute(ROUTES.home, seed());
-    expect(await screen.findByRole('link', { name: /Levantar acta/ })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /Presidente/ })).toHaveAttribute(
       'href',
       ROUTES.newMatch,
+    );
+    expect(screen.getByRole('link', { name: copy.home.recordDraw })).toHaveAttribute(
+      'href',
+      `${ROUTES.newMatch}?${QUERY.draw}=d-0003`,
     );
   });
 
