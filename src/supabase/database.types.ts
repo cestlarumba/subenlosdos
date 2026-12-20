@@ -346,10 +346,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      accept_draw: { Args: { draw: Json }; Returns: Json };
+      accept_draw: { Args: { draw: Json; key: string }; Returns: Json };
       current_player: { Args: Record<PropertyKey, never>; Returns: string };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
-      record_match: { Args: { match: Json }; Returns: Json };
+      record_match: { Args: { key: string; match: Json }; Returns: Json };
     };
     Enums: {
       [_ in never]: never;

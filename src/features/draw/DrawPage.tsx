@@ -9,6 +9,7 @@ import {
   useDraws,
   useMatches,
   usePlayers,
+  newSaveKey,
   useRepositories,
   type Saved,
 } from '@/data';
@@ -62,10 +63,13 @@ function DrawBoard({ players, matches, clauses, draws }: BoardProps) {
   const [today] = useState(() => new Date());
   const [settings, setSettings] = useState<DrawSettings>(initialSettings);
   const [decree, setDecree] = useState(() => decreeFor(initialSettings, data, defaultRandom));
+  // One key per decree on screen: retrying it can't save it twice; a re-roll is a new decree.
+  const [decreeKey, setDecreeKey] = useState(newSaveKey);
 
   const apply = (next: DrawSettings) => {
     setSettings(next);
     setDecree(decreeFor(next, data, defaultRandom));
+    setDecreeKey(newSaveKey());
     setAccept({ status: 'rolling' });
   };
 
@@ -75,7 +79,7 @@ function DrawBoard({ players, matches, clauses, draws }: BoardProps) {
     if (!decree || accepting) return;
     setAccept({ status: 'accepting' });
     try {
-      setAccept({ status: 'accepted', saved: await repositories.draws.create(decree) });
+      setAccept({ status: 'accepted', saved: await repositories.draws.create(decree, decreeKey) });
     } catch {
       setAccept({ status: 'failed' });
     }

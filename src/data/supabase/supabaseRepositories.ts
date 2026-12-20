@@ -57,7 +57,7 @@ function savedFrom<Id extends string>(data: unknown, what: string): Saved<Id> {
 async function call(
   client: ClubClient,
   fn: 'record_match' | 'accept_draw',
-  args: { match: Json } | { draw: Json },
+  args: { key: string; match: Json } | { key: string; draw: Json },
 ): Promise<unknown> {
   const { data, error } = await client.rpc(fn, args as never);
   if (error) throw new Error(`Saving (${fn}): ${error.message}`);
@@ -78,17 +78,23 @@ export function createSupabaseRepositories(getClient: () => ClubClient): Reposit
   };
 
   return clubRepositories(load, {
-    createMatch: async (input) => {
+    createMatch: async (input, key) => {
       const club = await load();
       // Same rules as on read: catch mistakes here, with a clear message, before the round trip.
       parseNewMatch(club, input, validationMeta(club, 'match'));
-      const data = await call(getClient(), 'record_match', { match: input as unknown as Json });
+      const data = await call(getClient(), 'record_match', {
+        key,
+        match: input as unknown as Json,
+      });
       return savedFrom<MatchId>(data, 'record_match');
     },
-    createDraw: async (input) => {
+    createDraw: async (input, key) => {
       const club = await load();
       parseNewDraw(club, input, validationMeta(club, 'draw'));
-      const data = await call(getClient(), 'accept_draw', { draw: input as unknown as Json });
+      const data = await call(getClient(), 'accept_draw', {
+        key,
+        draw: input as unknown as Json,
+      });
       return savedFrom<DrawId>(data, 'accept_draw');
     },
   });

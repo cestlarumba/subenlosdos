@@ -1,6 +1,6 @@
 -- record_match / accept_draw (migration save_functions). `npm run db:test`.
 begin;
-select plan(9);
+select plan(13);
 
 create temporary table payload (match jsonb, draw jsonb);
 grant select on payload to authenticated;
@@ -21,10 +21,10 @@ select set_config('request.jwt.claims', json_build_object(
   'role', 'authenticated')::text, true);
 set local role authenticated;
 select throws_ok(
-  'select public.record_match(match) from payload', '42501', null,
+  $$select public.record_match('k-member', match) from payload$$, '42501', null,
   'member: cannot record an acta');
 select throws_ok(
-  'select public.accept_draw(draw) from payload', '42501', null,
+  $$select public.accept_draw('k-member', draw) from payload$$, '42501', null,
   'member: cannot accept a draw');
 reset role;
 
@@ -34,7 +34,7 @@ select set_config('request.jwt.claims', json_build_object(
   'role', 'authenticated')::text, true);
 set local role authenticated;
 select is(
-  (select (public.record_match(match) ->> 'number')::int from payload), 7,
+  (select (public.record_match('k-acta', match) ->> 'number')::int from payload), 7,
   'admin: the acta gets the next number');
 select is(
   (select count(*)::int from public.match_sets s join public.matches m on m.id = s.match_id
@@ -48,15 +48,31 @@ select is(
   (select created_by from public.matches where number = 7), 'p-miguel',
   'the database records who saved it');
 select is(
-  (select (public.accept_draw(draw) ->> 'number')::int from payload), 4,
+  (select (public.accept_draw('k-draw', draw) ->> 'number')::int from payload), 4,
   'admin: the draw gets the next number');
 select is(
   (select clause_id from public.draws where number = 4), 'c-golden-point',
   'the draw keeps its extras');
 select throws_ok(
-  $$select public.record_match(jsonb_set(match, '{teamB}', '["p-miguel", "p-alvaro"]'))
+  $$select public.record_match('k-bad', jsonb_set(match, '{teamB}', '["p-miguel", "p-alvaro"]'))
     from payload$$,
   '23514', null, 'integrity checks still apply');
+
+-- Retrying with the same key returns what was saved, without a duplicate.
+select is(
+  (select public.record_match('k-acta', match) from payload),
+  (select jsonb_build_object('id', 'k-acta', 'number', 7)),
+  'a retried acta returns the one already saved');
+select is(
+  (select (public.accept_draw('k-draw', draw) ->> 'number')::int from payload), 4,
+  'a retried draw returns the one already saved');
+select is((select count(*)::int from public.matches where number > 7), 0, 'no duplicate acta');
+
+-- An acta without its sets is refused (checked at commit: forced here).
+select throws_ok(
+  $$select public.record_match('k-empty', jsonb_set(match, '{sets}', '[]')) from payload;
+    set constraints all immediate$$,
+  '23514', null, 'an acta needs 2 or 3 sets');
 reset role;
 
 select * from finish();

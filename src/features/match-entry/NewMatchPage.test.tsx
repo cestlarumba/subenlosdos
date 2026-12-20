@@ -139,5 +139,12 @@ describe('Levantar acta', () => {
     expect(screen.getByRole('status', { name: copy.matchEntry.resultLabel })).toHaveTextContent(
       'Ganan',
     );
+
+    // Editing clears the stale error and the form says again what's missing.
+    await score(0, 'B', 6);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('button', { name: copy.matchEntry.save })).toHaveAccessibleDescription(
+      copy.matchEntry.missingList([copy.matchEntry.missing.score]),
+    );
   });
 });

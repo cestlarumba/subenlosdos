@@ -44,25 +44,26 @@ export function createLocalRepositories(seed: LocalSeed = defaultSeed): Reposito
     return club;
   };
 
-  const metaFor = (current: Club, kind: 'match' | 'draw'): SaveMeta => {
+  // Like the database: the key is the record's id, so a retry finds the saved one.
+  const metaFor = (current: Club, kind: 'match' | 'draw', key: string): SaveMeta => {
     const author = current.players.find((p) => p.role === 'admin') ?? current.players[0];
-    return {
-      ...validationMeta(current, kind),
-      id: `local-${kind}-${String(Date.now())}`,
-      createdBy: author?.id ?? '',
-    };
+    return { ...validationMeta(current, kind), id: key, createdBy: author?.id ?? '' };
   };
 
   return clubRepositories(load, {
-    createMatch: async (input) => {
+    createMatch: async (input, key) => {
       const current = await load();
-      const saved = parseNewMatch(current, input, metaFor(current, 'match'));
+      const already = current.matches.find((m) => m.id === key);
+      if (already) return { id: already.id, number: already.number };
+      const saved = parseNewMatch(current, input, metaFor(current, 'match', key));
       club = Promise.resolve({ ...current, matches: [...current.matches, saved] });
       return { id: saved.id, number: saved.number };
     },
-    createDraw: async (input) => {
+    createDraw: async (input, key) => {
       const current = await load();
-      const saved = parseNewDraw(current, input, metaFor(current, 'draw'));
+      const already = current.draws.find((d) => d.id === key);
+      if (already) return { id: already.id, number: already.number };
+      const saved = parseNewDraw(current, input, metaFor(current, 'draw', key));
       club = Promise.resolve({ ...current, draws: [...current.draws, saved] });
       return { id: saved.id, number: saved.number };
     },

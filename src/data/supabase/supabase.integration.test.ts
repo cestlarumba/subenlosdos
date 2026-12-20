@@ -6,6 +6,7 @@ import { createClient } from '@supabase/supabase-js';
 import { createSupabaseAuth } from '@/auth/supabase/supabaseAuth';
 import type { PlaceId, Team } from '@/domain/types';
 import type { Database } from '@/supabase/database.types';
+import { newSaveKey } from '../saveKey';
 import { createSupabaseRepositories } from './supabaseRepositories';
 
 const LOCAL = {
@@ -37,21 +38,24 @@ describe.runIf(import.meta.env.SUPABASE_IT === '1')('local Supabase', () => {
     await createSupabaseAuth(() => client).signIn({ ...LOCAL.login, email: LOCAL.admin });
     const repos = createSupabaseRepositories(() => client);
     const before = await repos.matches.list();
-    const saved = await repos.matches.create({
-      playedAt: '2026-12-21T19:30',
-      placeId: 'pl-club-norte' as PlaceId,
-      format: 'superTiebreak',
-      drawId: null,
-      teamA: ['p-miguel', 'p-nete'] as unknown as Team,
-      teamB: ['p-alvaro', 'p-maxi'] as unknown as Team,
-      sets: [
-        { gamesA: 6, gamesB: 4, tiebreak: null },
-        { gamesA: 3, gamesB: 6, tiebreak: null },
-        { gamesA: 1, gamesB: 0, tiebreak: { pointsA: 10, pointsB: 8 } },
-      ],
-      clauseId: null,
-      note: 'Prueba de integración',
-    });
+    const saved = await repos.matches.create(
+      {
+        playedAt: '2026-12-21T19:30',
+        placeId: 'pl-club-norte' as PlaceId,
+        format: 'superTiebreak',
+        drawId: null,
+        teamA: ['p-miguel', 'p-nete'] as unknown as Team,
+        teamB: ['p-alvaro', 'p-maxi'] as unknown as Team,
+        sets: [
+          { gamesA: 6, gamesB: 4, tiebreak: null },
+          { gamesA: 3, gamesB: 6, tiebreak: null },
+          { gamesA: 1, gamesB: 0, tiebreak: { pointsA: 10, pointsB: 8 } },
+        ],
+        clauseId: null,
+        note: 'Prueba de integración',
+      },
+      newSaveKey(),
+    );
     expect(saved.number).toBe(Math.max(...before.map((m) => m.number)) + 1);
     const back = await repos.matches.get(saved.id);
     expect(back?.sets[2]?.tiebreak).toEqual({ pointsA: 10, pointsB: 8 });

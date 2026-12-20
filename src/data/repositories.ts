@@ -30,13 +30,16 @@ export interface Saved<Id> {
 }
 
 export interface DrawRepository extends LookupRepository<Draw, DrawId> {
-  /** Admin only (enforced by the database). Validated before it is sent. */
-  create(draw: NewDraw): Promise<Saved<DrawId>>;
+  /**
+   * Admin only (enforced by the database). Validated before it is sent. `key` (one per
+   * decree, see newSaveKey) makes retries safe: the same key returns the draw already saved.
+   */
+  create(draw: NewDraw, key: string): Promise<Saved<DrawId>>;
 }
 
 export interface MatchRepository extends LookupRepository<Match, MatchId> {
-  /** Admin only (enforced by the database). Validated before it is sent. */
-  create(match: NewMatch): Promise<Saved<MatchId>>;
+  /** Admin only. Validated before it is sent. `key`: one per draft (see DrawRepository). */
+  create(match: NewMatch, key: string): Promise<Saved<MatchId>>;
 }
 
 export interface Repositories {

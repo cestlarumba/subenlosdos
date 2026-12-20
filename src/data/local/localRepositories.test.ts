@@ -40,10 +40,10 @@ describe('createLocalRepositories', () => {
       const repos = createLocalRepositories();
       const d3 = await repos.draws.get('d-0003' as DrawId);
       if (!d3) throw new Error('seed without d-0003');
-      const saved = await repos.matches.create({
+      const newMatch = {
         playedAt: '2026-12-21T19:30',
         placeId: 'pl-club-norte' as PlaceId,
-        format: 'full',
+        format: 'full' as const,
         drawId: d3.id,
         teamA: d3.teamB,
         teamB: d3.teamA,
@@ -53,8 +53,12 @@ describe('createLocalRepositories', () => {
         ],
         clauseId: null,
         note: null,
-      });
+      };
+      const saved = await repos.matches.create(newMatch, 'k-1');
       expect(saved.number).toBe(7);
+      // A retry with the same key returns the same acta, not a second one.
+      expect(await repos.matches.create(newMatch, 'k-1')).toEqual(saved);
+      expect(await repos.matches.list()).toHaveLength(7);
       expect((await repos.matches.get(saved.id))?.createdBy).toBe('p-miguel');
       expect(pendingDraws(await repos.draws.list(), await repos.matches.list())).toEqual([]);
     });
@@ -63,17 +67,20 @@ describe('createLocalRepositories', () => {
       const repos = createLocalRepositories();
       const m5 = await repos.matches.get('m-0005' as MatchId);
       if (!m5) throw new Error('seed without m-0005');
-      await expect(repos.matches.create({ ...m5 })).rejects.toThrow(/draw/);
+      await expect(repos.matches.create({ ...m5 }, 'k-2')).rejects.toThrow(/draw/);
     });
 
     it('accepts a draw with the next number', async () => {
       const repos = createLocalRepositories();
-      const saved = await repos.draws.create({
-        mode: 'random',
-        teamA: ['p-miguel', 'p-nete'] as unknown as Team,
-        teamB: ['p-alvaro', 'p-maxi'] as unknown as Team,
-        extras: null,
-      });
+      const saved = await repos.draws.create(
+        {
+          mode: 'random',
+          teamA: ['p-miguel', 'p-nete'] as unknown as Team,
+          teamB: ['p-alvaro', 'p-maxi'] as unknown as Team,
+          extras: null,
+        },
+        'k-3',
+      );
       expect(saved.number).toBe(4);
       expect((await repos.draws.list()).at(-1)?.id).toBe(saved.id);
     });

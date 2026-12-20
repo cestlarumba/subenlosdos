@@ -4,8 +4,8 @@ import type { NewDraw, NewMatch, Repositories, Saved } from './repositories';
 
 /** How an adapter saves. Reading is shared: adapters differ only in `load` and these. */
 export interface ClubWriters {
-  readonly createMatch: (match: NewMatch) => Promise<Saved<MatchId>>;
-  readonly createDraw: (draw: NewDraw) => Promise<Saved<DrawId>>;
+  readonly createMatch: (match: NewMatch, key: string) => Promise<Saved<MatchId>>;
+  readonly createDraw: (draw: NewDraw, key: string) => Promise<Saved<DrawId>>;
 }
 
 /** Repositories over a loader of the whole (validated) club, plus the adapter's writers. */

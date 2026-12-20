@@ -17,3 +17,4 @@ export { RepositoryProvider } from './RepositoryProvider';
 export { useRepositories } from './useRepositories';
 export { useClauses, useDraws, useMatches, usePlaces, usePlayers } from './hooks';
 export { DataError } from './parse';
+export { newSaveKey } from './saveKey';

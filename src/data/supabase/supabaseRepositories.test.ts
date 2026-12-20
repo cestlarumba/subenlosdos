@@ -104,22 +104,24 @@ describe('createSupabaseRepositories', () => {
     it('validates, then calls record_match and returns the saved id and number', async () => {
       const fake = fakeSupabase({ tables });
       const repos = createSupabaseRepositories(() => fake.client);
-      expect(await repos.matches.create(newMatch)).toEqual({ id: 'new-id', number: 99 });
-      expect(fake.calls.rpc).toEqual([{ fn: 'record_match', args: { match: newMatch } }]);
+      expect(await repos.matches.create(newMatch, 'k-1')).toEqual({ id: 'new-id', number: 99 });
+      expect(fake.calls.rpc).toEqual([
+        { fn: 'record_match', args: { key: 'k-1', match: newMatch } },
+      ]);
     });
 
     it('rejects an unfinished score before calling the database', async () => {
       const fake = fakeSupabase({ tables });
       const repos = createSupabaseRepositories(() => fake.client);
       const unfinished = { ...newMatch, sets: newMatch.sets.slice(0, 1) };
-      await expect(repos.matches.create(unfinished)).rejects.toThrow(DataError);
+      await expect(repos.matches.create(unfinished, 'k-1')).rejects.toThrow(DataError);
       expect(fake.calls.rpc).toEqual([]);
     });
 
     it('reports database refusals (e.g. not the admin)', async () => {
       const refused = { data: null, error: { message: 'row-level security' } };
       const repos = createSupabaseRepositories(once({ tables, rpcResult: refused }));
-      await expect(repos.matches.create(newMatch)).rejects.toThrow(
+      await expect(repos.matches.create(newMatch, 'k-1')).rejects.toThrow(
         'Saving (record_match): row-level security',
       );
     });
@@ -128,11 +130,11 @@ describe('createSupabaseRepositories', () => {
       const fake = fakeSupabase({ tables });
       const repos = createSupabaseRepositories(() => fake.client);
       const draw = { mode: 'random', teamA: ['a', 'b'], teamB: ['c', 'd'], extras: null };
-      expect(await repos.draws.create(draw as unknown as NewDraw)).toEqual({
+      expect(await repos.draws.create(draw as unknown as NewDraw, 'k-2')).toEqual({
         id: 'new-id',
         number: 99,
       });
-      expect(fake.calls.rpc[0]?.fn).toBe('accept_draw');
+      expect(fake.calls.rpc[0]).toMatchObject({ fn: 'accept_draw', args: { key: 'k-2' } });
     });
   });
 });

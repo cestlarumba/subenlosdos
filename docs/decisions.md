@@ -242,4 +242,6 @@ Owner feedback on «A dedo»: sides couldn't be chosen, a mis-tap moved players 
 - **Validated before sending**, with the same parsers as reading (`parseNewMatch` / `parseNewDraw`: finished valid score, known references, the draw's own pairs, one acta per draw). The database repeats the structural checks.
 - **JSON mode saves in memory** for the session, so screens and tests exercise the real save flow without a database.
 - **Confirmation** is a shared `SealedNotice`: the seal, «Acta nº N levantada» / «Decreto nº N aceptado», and where to go next («Ver el acta», «Levantar acta con este sorteo», Inicio).
+- **Retries are safe:** each draft or decree carries a random key (`newSaveKey`, built from `getRandomValues` because `randomUUID` needs HTTPS and the phone opens the app over plain http on the LAN). The key becomes the record's id; a second save with it returns the record already saved. A re-rolled decree is a new key.
+- **Every acta has 2 or 3 sets**, checked by a deferred constraint trigger at commit, so even a direct insert can't leave an acta the app can't read.
 - Rejected: two client calls (match, then sets: a failure in between leaves a match without sets); numbering in the client (two phones saving at once would collide).

@@ -11,6 +11,7 @@ import {
   useMatches,
   usePlaces,
   usePlayers,
+  newSaveKey,
   useRepositories,
   type Saved,
 } from '@/data';
@@ -30,6 +31,7 @@ import {
   pairingOf,
   toNewMatch,
   verdictFor,
+  type DraftAction,
   type MatchDraft,
 } from './draft';
 import { ScoreCard } from './ScoreCard';
@@ -66,13 +68,20 @@ function MatchSaved({ saved }: { saved: Saved<MatchId> }) {
 function MatchForm({ players, matches, places, clauses, draws }: FormData) {
   const repositories = useRepositories();
   const [save, setSave] = useState<SaveState>({ status: 'editing' });
+  // One key per draft: a retry after a lost reply can't save the acta twice.
+  const [saveKey] = useState(newSaveKey);
   const [params] = useSearchParams();
   const pending = useMemo(() => pendingDraws(draws, matches), [draws, matches]);
-  const [draft, dispatch] = useReducer(draftReducer, undefined, (): MatchDraft => {
+  const [draft, dispatchDraft] = useReducer(draftReducer, undefined, (): MatchDraft => {
     const start = initialDraft(new Date());
     const draw = pending.find((d) => d.id === params.get(QUERY.draw));
     return draw ? draftReducer(start, { type: 'useDraw', draw }) : start;
   });
+  // Any edit clears a failed save's message, so the form says again what is missing.
+  const dispatch = (action: DraftAction) => {
+    if (save.status === 'failed') setSave({ status: 'editing' });
+    dispatchDraft(action);
+  };
   const [number] = useState(() => nextMatchNumber(matches));
 
   const names = useMemo(() => labelsById(players), [players]);
@@ -90,7 +99,7 @@ function MatchForm({ players, matches, places, clauses, draws }: FormData) {
     if (!newMatch || saving) return;
     setSave({ status: 'saving' });
     try {
-      setSave({ status: 'saved', saved: await repositories.matches.create(newMatch) });
+      setSave({ status: 'saved', saved: await repositories.matches.create(newMatch, saveKey) });
     } catch {
       setSave({ status: 'failed' });
     }

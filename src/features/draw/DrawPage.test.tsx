@@ -117,6 +117,33 @@ describe('El Sorteo', () => {
     );
   });
 
+  it('retrying after a lost reply does not save the decree twice', async () => {
+    fixRandom();
+    const local = createLocalRepositories();
+    let replies = 0;
+    // The first save goes through but its reply is "lost"; the retry must find it.
+    const repositories = {
+      ...local,
+      draws: {
+        ...local.draws,
+        create: async (...args: Parameters<typeof local.draws.create>) => {
+          const saved = await local.draws.create(...args);
+          replies += 1;
+          if (replies === 1) throw new Error('connection lost');
+          return saved;
+        },
+      },
+    };
+    renderRoute(ROUTES.draw, { repositories, auth: stubAuth('admin') });
+    await decree();
+    await userEvent.click(screen.getByRole('button', { name: copy.draw.accept }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(copy.draw.acceptError);
+    await userEvent.click(screen.getByRole('button', { name: copy.draw.accept }));
+
+    expect(await screen.findByRole('heading', { name: copy.draw.accepted(4) })).toBeVisible();
+    expect((await local.draws.list()).map((d) => d.number)).toEqual([1, 2, 3, 4]);
+  });
+
   it('says so when accepting fails, and keeps the decree', async () => {
     const players = ['Miguel', 'Ñete', 'Álvaro', 'Maxi'].map((n, i) => player(`p-${String(i)}`, n));
     renderRoute(ROUTES.draw, {
