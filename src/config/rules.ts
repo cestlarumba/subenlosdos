@@ -25,3 +25,10 @@ export const SCORING = {
 } as const;
 
 export type ScoringRules = typeof SCORING;
+
+/**
+ * Standings order (docs/spec.md §4 Clasificación): compared in this order, all descending
+ * except `name`. Reorder to change how ties are broken.
+ */
+export const STANDINGS_ORDER = ['winRate', 'wins', 'gamesDiff', 'setsDiff', 'name'] as const;
+export type StandingsKey = (typeof STANDINGS_ORDER)[number];
