@@ -18,6 +18,16 @@ import styles from './MatchesPage.module.css';
 /** Query parameter holding the filtered player id (shareable, survives reloads). */
 export const PLAYER_PARAM = 'jugador';
 
+/** Element id from a URL hash; a malformed escape (e.g. `#%E0`) is used as written. */
+function decodeHash(hash: string): string {
+  const raw = hash.slice(1);
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
 function summary(all: readonly Match[], shown: readonly Match[], player: Player | null): string {
   if (!player) {
     const oldest = all.at(-1);
@@ -40,7 +50,7 @@ function MatchList({
   // Cards render after data loads, so the browser's own jump to #m-0006 has already missed.
   useEffect(() => {
     if (!hash) return;
-    const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+    const target = document.getElementById(decodeHash(hash));
     target?.scrollIntoView({ block: 'start' });
     target?.focus({ preventScroll: true });
   }, [hash]);

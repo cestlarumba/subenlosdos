@@ -55,4 +55,9 @@ describe('Actas deep links', () => {
     expect(scroll.mock.contexts).toContain(card);
     expect(card).toHaveFocus();
   });
+
+  it('still shows the list when the hash is malformed', async () => {
+    renderRoute(`${ROUTES.matches}#%E0`, seed());
+    expect(await screen.findByRole('article', { name: 'ACTA Nº 3' })).toBeVisible();
+  });
 });
