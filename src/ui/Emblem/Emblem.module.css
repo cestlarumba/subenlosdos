@@ -3,6 +3,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  /* The image is larger than the emblem (transparent margin); never let it widen the page. */
+  overflow: hidden;
 }
 
 .image {
