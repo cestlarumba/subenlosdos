@@ -32,3 +32,10 @@ export function formatLongDate(isoDate: string): string {
 export function formatPercent(rate: number): string {
   return new Intl.NumberFormat(LOCALE, { style: 'percent', maximumFractionDigits: 0 }).format(rate);
 }
+
+/** «+11», «−7» (true minus sign), «0». */
+export function formatSigned(value: number): string {
+  if (value > 0) return `+${String(value)}`;
+  if (value < 0) return `\u2212${String(Math.abs(value))}`;
+  return '0';
+}

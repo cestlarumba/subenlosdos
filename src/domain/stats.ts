@@ -1,7 +1,7 @@
 /**
  * Statistics derived from the match list (docs/spec.md §5). Pure: same input, same output.
  */
-import { STANDINGS_ORDER, type StandingsKey } from '@/config/rules';
+import { SCORING, STANDINGS_ORDER, type StandingsKey } from '@/config/rules';
 import { byNewest, gamesOf, other, setWinners, sideOf, winnerOf } from './match';
 import type { Match, Player, PlayerId } from './types';
 
@@ -25,6 +25,9 @@ export interface PlayerRecord {
   readonly setsDiff: number;
   /** Current run of results, most recent first; null when nothing played. */
   readonly streak: Streak | null;
+  /** Matches that went to a deciding (third) set, and how many of those this player won. */
+  readonly decidersPlayed: number;
+  readonly decidersWon: number;
 }
 
 export interface StandingsRow extends PlayerRecord {
@@ -55,12 +58,20 @@ export function playerRecord(player: Player, matches: readonly Match[]): PlayerR
   let setsLost = 0;
   let gamesWon = 0;
   let gamesLost = 0;
+  let decidersPlayed = 0;
+  let decidersWon = 0;
   const results: boolean[] = [];
+  const decider = SCORING.setsToWin * 2 - 1;
 
   for (const match of mine) {
     const side = sideOf(match, player.id);
     if (side === null) continue;
-    results.push(winnerOf(match) === side);
+    const won = winnerOf(match) === side;
+    results.push(won);
+    if (match.sets.length === decider) {
+      decidersPlayed += 1;
+      if (won) decidersWon += 1;
+    }
     for (const winner of setWinners(match)) {
       if (winner === side) setsWon += 1;
       else if (winner === other(side)) setsLost += 1;
@@ -83,6 +94,8 @@ export function playerRecord(player: Player, matches: readonly Match[]): PlayerR
     gamesDiff: gamesWon - gamesLost,
     setsDiff: setsWon - setsLost,
     streak: streakFrom(results),
+    decidersPlayed,
+    decidersWon,
   };
 }
 
