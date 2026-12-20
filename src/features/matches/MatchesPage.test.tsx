@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ROUTES } from '@/config/routes';
+import { editMatchHref, ROUTES } from '@/config/routes';
+import type { MatchId } from '@/domain/types';
 import { copy } from '@/copy/es';
 import { createLocalRepositories } from '@/data/local/localRepositories';
 import { renderRoute, stubAuth, stubRepositories } from '@/test/renderRoute';
@@ -62,5 +63,40 @@ describe('Actas deep links', () => {
   it('still shows the list when the hash is malformed', async () => {
     renderRoute(`${ROUTES.matches}#%E0`, seed());
     expect(await screen.findByRole('article', { name: 'ACTA Nº 3' })).toBeVisible();
+  });
+
+  describe('admin controls', () => {
+    it('links each acta to «Corregir acta»', async () => {
+      renderRoute(ROUTES.matches, seed());
+      const card = await screen.findByRole('article', { name: 'ACTA Nº 6' });
+      expect(within(card).getByRole('link', { name: copy.matches.edit })).toHaveAttribute(
+        'href',
+        editMatchHref('m-0006'),
+      );
+    });
+
+    it('annuls an acta after asking, and takes it off the list', async () => {
+      const repositories = createLocalRepositories();
+      renderRoute(ROUTES.matches, { repositories });
+      const card = await screen.findByRole('article', { name: 'ACTA Nº 6' });
+      const labels = copy.matches.remove(6);
+      await userEvent.click(within(card).getByRole('button', { name: labels.action }));
+      await userEvent.click(within(card).getByRole('button', { name: labels.confirm }));
+
+      await waitFor(() => {
+        expect(screen.queryByRole('article', { name: 'ACTA Nº 6' })).not.toBeInTheDocument();
+      });
+      expect(screen.getAllByRole('article')).toHaveLength(5);
+      expect(await repositories.matches.get('m-0006' as MatchId)).toBeNull();
+    });
+
+    it('shows members no controls', async () => {
+      renderRoute(ROUTES.matches, { ...seed(), auth: stubAuth('member') });
+      const card = await screen.findByRole('article', { name: 'ACTA Nº 6' });
+      expect(within(card).queryByRole('link', { name: copy.matches.edit })).toBeNull();
+      expect(
+        within(card).queryByRole('button', { name: copy.matches.remove(6).action }),
+      ).toBeNull();
+    });
   });
 });

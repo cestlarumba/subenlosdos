@@ -31,6 +31,18 @@ export function parseNewDraw(club: Club, draw: object, meta: SaveMeta): Draw {
   return lastOf(all);
 }
 
+/** An edited acta, checked like any other: its id, number and author stay. */
+export function parseEditedMatch(club: Club, id: string, match: object): Match {
+  const existing = club.matches.find((m) => m.id === id);
+  if (!existing) throw new Error(`Acta ${id} not found`);
+  const { id: keptId, number, createdBy, createdAt } = existing;
+  const edited = { ...match, id: keptId, number, createdBy, createdAt };
+  const all = parseMatches([...club.matches.filter((m) => m.id !== id), edited], club);
+  const parsed = all.find((m) => m.id === id);
+  if (!parsed) throw new Error(`Acta ${id} not parsed`);
+  return parsed;
+}
+
 /** Placeholders for validating before the database assigns the real values. */
 export function validationMeta(club: Club, kind: 'match' | 'draw'): SaveMeta {
   const existing = kind === 'match' ? club.matches : club.draws;

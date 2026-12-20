@@ -3,7 +3,7 @@
 Private, invite-only padel tracker for 4 friends. Will live at `subenlosdos.com`.
 Mobile-first PWA: same codebase serves the website and the installable app.
 
-**Current phase: local-only.** The app runs with `npm run dev`, data comes from JSON in `data/` through the repository layer, auth is faked. A local Supabase (Docker) holds the real schema, and the app reads and saves through it (`VITE_DATA_SOURCE=supabase`); editing and deleting come next (#39). No cloud infra until the `Deploy` milestone.
+**Current phase: local-only.** The app runs with `npm run dev`, data comes from JSON in `data/` through the repository layer, auth is faked. A local Supabase (Docker) holds the real schema, and the app reads, saves, corrects and annuls through it (`VITE_DATA_SOURCE=supabase`). No cloud infra until the `Deploy` milestone.
 
 Read before working:
 

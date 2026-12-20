@@ -6,6 +6,9 @@ import type { NewDraw, NewMatch, Repositories, Saved } from './repositories';
 export interface ClubWriters {
   readonly createMatch: (match: NewMatch, key: string) => Promise<Saved<MatchId>>;
   readonly createDraw: (draw: NewDraw, key: string) => Promise<Saved<DrawId>>;
+  readonly updateMatch: (id: MatchId, match: NewMatch) => Promise<Saved<MatchId>>;
+  readonly removeMatch: (id: MatchId) => Promise<void>;
+  readonly removeDraw: (id: DrawId) => Promise<void>;
 }
 
 /**
@@ -39,6 +42,7 @@ export function clubRepositories(load: () => Promise<Club>, writers: ClubWriters
       create: recovering(writers.createDraw, async (key) =>
         (await load()).draws.find((d) => d.id === key),
       ),
+      remove: writers.removeDraw,
     },
     matches: {
       list: async () => (await load()).matches,
@@ -46,6 +50,8 @@ export function clubRepositories(load: () => Promise<Club>, writers: ClubWriters
       create: recovering(writers.createMatch, async (key) =>
         (await load()).matches.find((m) => m.id === key),
       ),
+      update: writers.updateMatch,
+      remove: writers.removeMatch,
     },
   };
 }

@@ -1,8 +1,9 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { QUERY, ROUTES } from '@/config/routes';
 import { copy } from '@/copy/es';
 import { createLocalRepositories } from '@/data/local/localRepositories';
-import type { UserId } from '@/domain/types';
+import type { DrawId, UserId } from '@/domain/types';
 import { player } from '@/test/fixtures';
 import { renderRoute, stubAuth, stubRepositories } from '@/test/renderRoute';
 
@@ -69,5 +70,25 @@ describe('Inicio', () => {
     const players = [{ ...player('p', 'Ñete'), userId: 'u-test' as UserId }];
     renderRoute(ROUTES.home, { repositories: stubRepositories({ players }) });
     expect(await screen.findByRole('heading', { level: 1, name: 'Buenas, Ñete.' })).toBeVisible();
+  });
+
+  it('lets the admin annul a pending draw after asking', async () => {
+    const repositories = createLocalRepositories();
+    renderRoute(ROUTES.home, { repositories, auth: stubAuth('admin') });
+    const card = await screen.findByRole('region', { name: copy.home.pendingTitle(3) });
+    const labels = copy.home.removeDraw(3);
+    await userEvent.click(within(card).getByRole('button', { name: labels.action }));
+    await userEvent.click(within(card).getByRole('button', { name: labels.confirm }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: copy.home.pendingTitle(3) })).toBeNull();
+    });
+    expect(await repositories.draws.get('d-0003' as DrawId)).toBeNull();
+  });
+
+  it('does not offer members to annul a draw', async () => {
+    renderRoute(ROUTES.home, seed('member'));
+    const card = await screen.findByRole('region', { name: copy.home.pendingTitle(3) });
+    expect(within(card).queryByRole('button', { name: copy.home.removeDraw(3).action })).toBeNull();
   });
 });

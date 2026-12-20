@@ -5,12 +5,21 @@ import { HOME } from '@/config/app';
 import { matchHref, newMatchFromDraw, ROUTES } from '@/config/routes';
 import { copy } from '@/copy/es';
 import { formatWeekdayDate } from '@/copy/format';
-import { combineResources, useClauses, useDraws, useMatches, usePlaces, usePlayers } from '@/data';
+import {
+  combineResources,
+  useClauses,
+  useDraws,
+  useMatches,
+  usePlaces,
+  usePlayers,
+  useRepositories,
+} from '@/data';
 import { pendingDraws } from '@/domain/draw';
 import { labelsById } from '@/domain/labels';
 import { byNewest } from '@/domain/match';
 import { standings } from '@/domain/stats';
-import type { Clause, Draw, Match, Place, Player } from '@/domain/types';
+import type { Clause, Draw, DrawId, Match, Place, Player } from '@/domain/types';
+import { ConfirmButton } from '@/ui/ConfirmButton';
 import { MatchCard } from '@/features/matches/MatchCard';
 import { toMatchView } from '@/features/matches/matchView';
 import { ButtonLink } from '@/ui/Button';
@@ -57,6 +66,13 @@ function Section({
 
 function HomeBoard({ players, matches, places, clauses, draws }: HomeData) {
   const isAdmin = useIsAdmin();
+  const repositories = useRepositories();
+  // Annulled decrees leave at once (lists aren't reloaded after a write).
+  const [removed, setRemoved] = useState<ReadonlySet<DrawId>>(new Set());
+  const removeDraw = async (id: DrawId) => {
+    await repositories.draws.remove(id);
+    setRemoved((prev) => new Set(prev).add(id));
+  };
   const labels = useMemo(
     () => ({
       players: labelsById(players),
@@ -72,8 +88,10 @@ function HomeBoard({ players, matches, places, clauses, draws }: HomeData) {
   );
   const pending = useMemo(
     () =>
-      pendingDraws(draws, matches).map((d) => toPendingDrawView(d, labels.players, labels.clauses)),
-    [draws, matches, labels],
+      pendingDraws(draws, matches)
+        .filter((d) => !removed.has(d.id))
+        .map((d) => toPendingDrawView(d, labels.players, labels.clauses)),
+    [draws, matches, labels, removed],
   );
 
   return (
@@ -101,9 +119,15 @@ function HomeBoard({ players, matches, places, clauses, draws }: HomeData) {
           <p className={styles.pendingPairs}>{p.pairs}</p>
           {p.clause && <Pill>{p.clause}</Pill>}
           {isAdmin && (
-            <Link to={newMatchFromDraw(p.id)} className={styles.sectionLink}>
-              {copy.home.recordDraw}
-            </Link>
+            <>
+              <Link to={newMatchFromDraw(p.id)} className={styles.sectionLink}>
+                {copy.home.recordDraw}
+              </Link>
+              <ConfirmButton
+                labels={copy.home.removeDraw(p.number)}
+                onConfirm={() => removeDraw(p.id)}
+              />
+            </>
           )}
         </Card>
       ))}

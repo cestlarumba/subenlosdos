@@ -1,3 +1,4 @@
+import type { MatchId } from '@/domain/types';
 import { fakeSupabase } from '@/test/fakeSupabase';
 import { DataError } from '../parse';
 import type { NewDraw, NewMatch } from '../repositories';
@@ -143,6 +144,63 @@ describe('createSupabaseRepositories', () => {
         number: 99,
       });
       expect(fake.calls.rpc[0]).toMatchObject({ fn: 'accept_draw', args: { key: 'k-2' } });
+    });
+  });
+
+  describe('editing and deleting', () => {
+    const edited = {
+      playedAt: '2026-12-20T20:00',
+      placeId: 'pl-1',
+      format: 'full',
+      drawId: null,
+      teamA: ['a', 'b'],
+      teamB: ['c', 'd'],
+      sets: [
+        { gamesA: 4, gamesB: 6, tiebreak: null },
+        { gamesA: 3, gamesB: 6, tiebreak: null },
+      ],
+      clauseId: null,
+      note: 'Corregida',
+    } as unknown as NewMatch;
+
+    it('validates an edit, then calls update_match', async () => {
+      const fake = fakeSupabase({
+        tables,
+        rpcResult: { data: { id: 'm-1', number: 1 }, error: null },
+      });
+      const repos = createSupabaseRepositories(() => fake.client);
+      expect(await repos.matches.update('m-1' as MatchId, edited)).toEqual({
+        id: 'm-1',
+        number: 1,
+      });
+      expect(fake.calls.rpc).toEqual([{ fn: 'update_match', args: { id: 'm-1', match: edited } }]);
+    });
+
+    it('refuses to edit an acta that is not there, before calling the database', async () => {
+      const fake = fakeSupabase({ tables });
+      const repos = createSupabaseRepositories(() => fake.client);
+      await expect(repos.matches.update('m-9' as MatchId, edited)).rejects.toThrow(/not found/);
+      expect(fake.calls.rpc).toEqual([]);
+    });
+
+    it('deletes an acta', async () => {
+      const fake = fakeSupabase({ tables });
+      const repos = createSupabaseRepositories(() => fake.client);
+      await repos.matches.remove('m-1' as MatchId);
+      expect(fake.calls.delete).toEqual([{ table: 'matches', filters: [['id', 'm-1']] }]);
+      expect(await repos.matches.list()).toEqual([]);
+    });
+
+    it('treats an already-deleted acta as deleted (a retry)', async () => {
+      const fake = fakeSupabase({ tables });
+      const repos = createSupabaseRepositories(() => fake.client);
+      await expect(repos.matches.remove('m-9' as MatchId)).resolves.toBeUndefined();
+    });
+
+    it('reports a delete the access rules refused (nothing deleted, still there)', async () => {
+      const fake = fakeSupabase({ tables, deniedDeletes: true });
+      const repos = createSupabaseRepositories(() => fake.client);
+      await expect(repos.matches.remove('m-1' as MatchId)).rejects.toThrow(/not allowed/);
     });
   });
 });

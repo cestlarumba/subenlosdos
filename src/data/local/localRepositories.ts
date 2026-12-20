@@ -10,6 +10,7 @@ import playersFile from '@data/players.json';
 import { clubRepositories } from '../clubRepositories';
 import {
   parseClub,
+  parseEditedMatch,
   parseNewDraw,
   parseNewMatch,
   validationMeta,
@@ -21,7 +22,8 @@ import type { Repositories } from '../repositories';
 
 export type LocalSeed = RawClub;
 
-const defaultSeed: LocalSeed = {
+/** The committed JSON seed (tests derive variants from it). */
+export const defaultSeed: LocalSeed = {
   players: playersFile.players,
   places: placesFile.places,
   clauses: clausesFile.clauses,
@@ -66,6 +68,25 @@ export function createLocalRepositories(seed: LocalSeed = defaultSeed): Reposito
       const saved = parseNewDraw(current, input, metaFor(current, 'draw', key));
       club = Promise.resolve({ ...current, draws: [...current.draws, saved] });
       return { id: saved.id, number: saved.number };
+    },
+    updateMatch: async (id, input) => {
+      const current = await load();
+      const saved = parseEditedMatch(current, id, input);
+      const matches = current.matches.map((m) => (m.id === id ? saved : m));
+      club = Promise.resolve({ ...current, matches });
+      return { id: saved.id, number: saved.number };
+    },
+    removeMatch: async (id) => {
+      const current = await load();
+      club = Promise.resolve({ ...current, matches: current.matches.filter((m) => m.id !== id) });
+    },
+    removeDraw: async (id) => {
+      const current = await load();
+      // Like the database's foreign key: a draw with an acta stays.
+      if (current.matches.some((m) => m.drawId === id)) {
+        throw new Error(`Draw ${id} already has an acta`);
+      }
+      club = Promise.resolve({ ...current, draws: current.draws.filter((d) => d.id !== id) });
     },
   });
 }

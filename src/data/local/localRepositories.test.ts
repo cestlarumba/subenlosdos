@@ -85,4 +85,37 @@ describe('createLocalRepositories', () => {
       expect((await repos.draws.list()).at(-1)?.id).toBe(saved.id);
     });
   });
+
+  describe('editing and deleting (in memory)', () => {
+    it('edits an acta, keeping its number and author', async () => {
+      const repos = createLocalRepositories();
+      const m4 = await repos.matches.get('m-0004' as MatchId);
+      if (!m4) throw new Error('seed without m-0004');
+      const { id, number, createdBy, createdAt, ...input } = m4;
+      const saved = await repos.matches.update(id, { ...input, note: 'Corregida' });
+      expect(saved).toEqual({ id, number });
+      expect(await repos.matches.get(id)).toMatchObject({
+        number,
+        createdBy,
+        createdAt,
+        note: 'Corregida',
+      });
+      await expect(repos.matches.update(id, { ...input, sets: [] })).rejects.toThrow();
+    });
+
+    it('deletes an acta; its draw is pending again', async () => {
+      const repos = createLocalRepositories();
+      await repos.matches.remove('m-0006' as MatchId);
+      expect(await repos.matches.get('m-0006' as MatchId)).toBeNull();
+      const pending = pendingDraws(await repos.draws.list(), await repos.matches.list());
+      expect(pending.map((d) => d.id)).toEqual(['d-0002', 'd-0003']);
+    });
+
+    it('deletes a pending draw, but not one with an acta', async () => {
+      const repos = createLocalRepositories();
+      await repos.draws.remove('d-0003' as DrawId);
+      expect(await repos.draws.get('d-0003' as DrawId)).toBeNull();
+      await expect(repos.draws.remove('d-0001' as DrawId)).rejects.toThrow(/already has an acta/);
+    });
+  });
 });

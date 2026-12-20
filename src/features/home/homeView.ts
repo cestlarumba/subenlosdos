@@ -1,7 +1,7 @@
 /** Small pure helpers behind Inicio: who to greet, today's wink, pending-draw lines. */
 import { copy } from '@/copy/es';
 import type { Labels } from '@/domain/labels';
-import type { ClauseId, Draw, Player, PlayerId, Team, UserId } from '@/domain/types';
+import type { ClauseId, Draw, Player, PlayerId, Team, UserId, DrawId } from '@/domain/types';
 
 const MS_PER_DAY = 86_400_000;
 
@@ -21,7 +21,8 @@ export function winkFor(date: Date, winks: readonly string[] = copy.home.winks):
 }
 
 export interface PendingDrawView {
-  readonly id: string;
+  readonly id: DrawId;
+  readonly number: number;
   readonly title: string;
   readonly pairs: string;
   readonly clause: string | null;
@@ -40,6 +41,7 @@ export function toPendingDrawView(
   const clauseId = draw.extras?.clauseId;
   return {
     id: draw.id,
+    number: draw.number,
     title: copy.home.pendingTitle(draw.number),
     pairs: copy.home.versus(pair(draw.teamA), pair(draw.teamB)),
     clause: clauseId ? (clauses.get(clauseId) ?? null) : null,

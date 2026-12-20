@@ -1,13 +1,15 @@
 import { labelsById } from '@/domain/labels';
 import { SLOTS } from '@/domain/lineup';
 import type { ClauseId, PlaceId, PlayerId, Team } from '@/domain/types';
-import { draw, player } from '@/test/fixtures';
+import { draw, match, player } from '@/test/fixtures';
 import {
+  draftFromMatch,
   draftReducer,
   initialDraft,
   missingFields,
   pairingOf,
   toLocalDateTime,
+  toNewMatch,
   toSetScores,
   verdictFor,
   type DraftAction,
@@ -171,5 +173,51 @@ describe('missingFields', () => {
       ...games(1, 6, 4),
     );
     expect(missingFields(ready, pairingOf(ready), verdict(ready))).toEqual([]);
+  });
+});
+
+describe('draftFromMatch', () => {
+  it('round-trips an acta through the form unchanged', () => {
+    const tiebreak = { pointsA: 7, pointsB: 4 };
+    const full = match(
+      ['a', 'b'],
+      ['c', 'd'],
+      [
+        { gamesA: 7, gamesB: 6, tiebreak },
+        { gamesA: 3, gamesB: 6, tiebreak: null },
+        { gamesA: 6, gamesB: 2, tiebreak: null },
+      ],
+      { note: 'Épico', clauseId: 'c-1' as ClauseId },
+    );
+    const superTb = match(
+      ['a', 'c'],
+      ['b', 'd'],
+      [
+        { gamesA: 6, gamesB: 4, tiebreak: null },
+        { gamesA: 4, gamesB: 6, tiebreak: null },
+        { gamesA: 0, gamesB: 1, tiebreak: { pointsA: 8, pointsB: 10 } },
+      ],
+      { format: 'superTiebreak', note: null },
+    );
+
+    for (const m of [full, superTb]) {
+      const { playedAt, placeId, format, drawId, teamA, teamB, sets, clauseId, note } = m;
+      const input = { playedAt, placeId, format, drawId, teamA, teamB, sets, clauseId, note };
+      expect(toNewMatch(draftFromMatch(m))).toEqual(input);
+    }
+  });
+
+  it('shows the super tie-break decider as points', () => {
+    const m = match(
+      ['a', 'c'],
+      ['b', 'd'],
+      [
+        { gamesA: 6, gamesB: 4, tiebreak: null },
+        { gamesA: 4, gamesB: 6, tiebreak: null },
+        { gamesA: 0, gamesB: 1, tiebreak: { pointsA: 8, pointsB: 10 } },
+      ],
+      { format: 'superTiebreak' },
+    );
+    expect(draftFromMatch(m).sets[2]).toEqual({ a: 8, b: 10, tiebreakA: null, tiebreakB: null });
   });
 });

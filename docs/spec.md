@@ -70,7 +70,7 @@ All values below live in the rules config.
 - Shows how many times this pairing has been played.
 - «Volver a sortear» re-rolls. Re-rolls are **not saved**.
 - «Aceptar sorteo» (admin) **saves the draw** with the next decree number. Its result can be recorded later: «Levantar acta con este sorteo» opens Levantar acta prefilled, now or from the pending draw.
-- A pending draw shows on Inicio («Sorteo pendiente») until its acta is recorded; the admin can delete it.
+- A pending draw shows on Inicio («Sorteo pendiente») until its acta is recorded; the admin can annul it («Anular sorteo», two taps). A draw with an acta can't be annulled (annul the acta first).
 - After accepting: the seal and «Decreto nº N aceptado», with «Levantar acta con este sorteo».
 - Randomness is injectable so tests are deterministic.
 
@@ -80,7 +80,8 @@ All values below live in the rules config.
 - Date and time (default now), **place** (required, from the active places list), third-set format (default from config), sets with steppers, optional third set, optional clause and note.
 - Live verdict: «Falta decidir», «Algún set no cuadra», «1–1: toca tercer set», «Ganan X & Y 2–0».
 - Save only when valid → confirmation with the seal: «Acta nº N levantada».
-- Edit and delete existing matches (admin).
+- **Corregir acta** (admin, «Corregir» on each card in Actas): the same form, prefilled; number and author stay; a draw's pairs stay locked. → «Acta nº N corregida».
+- **Anular acta** (admin, on each card): two taps (button, then «Sí, anular»); its sets go with it, and a draw it settled is pending again.
 - Saving is validated with the same rules as reading; the database assigns the number and records who saved it.
 
 ### Actas (history)
