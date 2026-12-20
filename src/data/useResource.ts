@@ -9,6 +9,14 @@ type Settled<T> = Exclude<Resource<T>, { status: 'loading' }>;
 
 const LOADING = { status: 'loading' } as const;
 
+/** Combines two resources: error if either failed, loading until both are ready. */
+export function combineResources<A, B>(a: Resource<A>, b: Resource<B>): Resource<[A, B]> {
+  if (a.status === 'error') return a;
+  if (b.status === 'error') return b;
+  if (a.status === 'loading' || b.status === 'loading') return LOADING;
+  return { status: 'ready', data: [a.data, b.data] };
+}
+
 /**
  * Runs an async loader and tracks its state. `load` must be stable (useCallback or module
  * scope); a new `load` starts a new load. Each result is tagged with the loader that produced

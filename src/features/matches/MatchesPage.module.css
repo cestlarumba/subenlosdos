@@ -1,0 +1,48 @@
+.add {
+  width: var(--touch-primary);
+  height: var(--touch-primary);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-button);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.chips {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding-bottom: 2px;
+  /* Let the chip row scroll edge to edge on narrow phones. */
+  margin-inline: calc(-1 * var(--page-padding));
+  padding-inline: var(--page-padding);
+  scrollbar-width: none;
+}
+
+.summary {
+  font-size: var(--text-caption);
+  color: var(--color-ink-muted);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.message {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--color-ink-soft);
+}
