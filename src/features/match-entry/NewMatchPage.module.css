@@ -185,3 +185,12 @@
   font-style: italic;
   color: var(--color-ink-soft);
 }
+
+/* Same treatment as the login error: calm, readable outdoors. */
+.error {
+  font-size: var(--text-caption);
+  color: var(--color-ink);
+  background: var(--color-sand-soft);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-tile);
+}

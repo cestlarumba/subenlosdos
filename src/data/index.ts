@@ -5,12 +5,16 @@ export type {
   ListRepository,
   LookupRepository,
   MatchRepository,
+  NewDraw,
+  NewMatch,
   PlaceRepository,
   PlayerRepository,
   Repositories,
+  Saved,
 } from './repositories';
 export { combineResources, type Resource } from './useResource';
 export { RepositoryProvider } from './RepositoryProvider';
 export { useRepositories } from './useRepositories';
 export { useClauses, useDraws, useMatches, usePlaces, usePlayers } from './hooks';
 export { DataError } from './parse';
+export { newSaveKey } from './saveKey';

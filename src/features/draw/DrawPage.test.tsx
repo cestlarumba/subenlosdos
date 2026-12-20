@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ROUTES } from '@/config/routes';
+import { newMatchFromDraw, ROUTES } from '@/config/routes';
 import { copy } from '@/copy/es';
 import { createLocalRepositories } from '@/data/local/localRepositories';
 import { player } from '@/test/fixtures';
@@ -101,12 +101,61 @@ describe('El Sorteo', () => {
     expect(slot('B', 'drive')).toHaveDisplayValue('Maxi');
   });
 
-  it('shows «Aceptar sorteo» to the admin, disabled until the club has storage', async () => {
-    renderRoute(ROUTES.draw, seed());
+  it('accepts the decree on screen: saved with the next number, then offers its acta', async () => {
+    fixRandom();
+    const { repositories } = seed();
+    renderRoute(ROUTES.draw, { repositories, auth: stubAuth('admin') });
     await decree();
-    const accept = screen.getByRole('button', { name: copy.draw.accept });
-    expect(accept).toBeDisabled();
-    expect(accept).toHaveAccessibleDescription(copy.draw.acceptSoon);
+    await userEvent.click(screen.getByRole('button', { name: copy.draw.accept }));
+
+    expect(await screen.findByRole('heading', { name: copy.draw.accepted(4) })).toBeVisible();
+    const saved = (await repositories.draws.list()).at(-1);
+    expect(saved).toMatchObject({ number: 4, mode: 'leastPlayed' });
+    expect(screen.getByRole('link', { name: copy.home.recordDraw })).toHaveAttribute(
+      'href',
+      newMatchFromDraw(saved?.id ?? ''),
+    );
+  });
+
+  it('retrying the same decree after an error never saves it twice', async () => {
+    fixRandom();
+    const local = createLocalRepositories();
+    let replies = 0;
+    // The first save goes through but its reply is "lost"; the retry must find it.
+    const repositories = {
+      ...local,
+      draws: {
+        ...local.draws,
+        create: async (...args: Parameters<typeof local.draws.create>) => {
+          const saved = await local.draws.create(...args);
+          replies += 1;
+          if (replies === 1) throw new Error('connection lost');
+          return saved;
+        },
+      },
+    };
+    renderRoute(ROUTES.draw, { repositories, auth: stubAuth('admin') });
+    await decree();
+    await userEvent.click(screen.getByRole('button', { name: copy.draw.accept }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(copy.draw.acceptError);
+    // Same decree, same key: the retry returns the draw saved the first time.
+    await userEvent.click(screen.getByRole('button', { name: copy.draw.accept }));
+
+    expect(await screen.findByRole('heading', { name: copy.draw.accepted(4) })).toBeVisible();
+    expect(replies).toBe(2);
+    expect((await local.draws.list()).map((d) => d.number)).toEqual([1, 2, 3, 4]);
+  });
+
+  it('says so when accepting fails, and keeps the decree', async () => {
+    const players = ['Miguel', 'Ñete', 'Álvaro', 'Maxi'].map((n, i) => player(`p-${String(i)}`, n));
+    renderRoute(ROUTES.draw, {
+      repositories: stubRepositories({ players }),
+      auth: stubAuth('admin'),
+    });
+    await decree();
+    await userEvent.click(screen.getByRole('button', { name: copy.draw.accept }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(copy.draw.acceptError);
+    expect(await decree()).toBeVisible();
   });
 
   it('hides «A dedo» and «Aceptar sorteo» from members', async () => {

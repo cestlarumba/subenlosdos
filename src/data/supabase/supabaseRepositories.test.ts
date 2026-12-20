@@ -1,5 +1,6 @@
 import { fakeSupabase } from '@/test/fakeSupabase';
 import { DataError } from '../parse';
+import type { NewDraw, NewMatch } from '../repositories';
 import { createSupabaseRepositories } from './supabaseRepositories';
 
 /** One fake per adapter: the adapter asks for its client on every call. */
@@ -82,5 +83,66 @@ describe('createSupabaseRepositories', () => {
     const broken = { ...tables, match_sets: [] };
     const repos = createSupabaseRepositories(once({ tables: broken }));
     await expect(repos.matches.list()).rejects.toThrow(DataError);
+  });
+
+  describe('saving', () => {
+    const newMatch = {
+      playedAt: '2026-12-21T19:30',
+      placeId: 'pl-1',
+      format: 'full',
+      drawId: null,
+      teamA: ['a', 'b'],
+      teamB: ['c', 'd'],
+      sets: [
+        { gamesA: 6, gamesB: 4, tiebreak: null },
+        { gamesA: 6, gamesB: 2, tiebreak: null },
+      ],
+      clauseId: null,
+      note: null,
+    } as unknown as NewMatch;
+
+    it('validates, then calls record_match and returns the saved id and number', async () => {
+      const fake = fakeSupabase({ tables });
+      const repos = createSupabaseRepositories(() => fake.client);
+      expect(await repos.matches.create(newMatch, 'k-1')).toEqual({ id: 'new-id', number: 99 });
+      expect(fake.calls.rpc).toEqual([
+        { fn: 'record_match', args: { key: 'k-1', match: newMatch } },
+      ]);
+    });
+
+    it('answers a retry whose first save landed, without validating or saving again', async () => {
+      const fake = fakeSupabase({ tables });
+      const repos = createSupabaseRepositories(() => fake.client);
+      // m-1 already exists: a retry with its key returns it, even though it's "already used".
+      expect(await repos.matches.create(newMatch, 'm-1')).toEqual({ id: 'm-1', number: 1 });
+      expect(fake.calls.rpc).toEqual([]);
+    });
+
+    it('rejects an unfinished score before calling the database', async () => {
+      const fake = fakeSupabase({ tables });
+      const repos = createSupabaseRepositories(() => fake.client);
+      const unfinished = { ...newMatch, sets: newMatch.sets.slice(0, 1) };
+      await expect(repos.matches.create(unfinished, 'k-1')).rejects.toThrow(DataError);
+      expect(fake.calls.rpc).toEqual([]);
+    });
+
+    it('reports database refusals (e.g. not the admin)', async () => {
+      const refused = { data: null, error: { message: 'row-level security' } };
+      const repos = createSupabaseRepositories(once({ tables, rpcResult: refused }));
+      await expect(repos.matches.create(newMatch, 'k-1')).rejects.toThrow(
+        'Saving (record_match): row-level security',
+      );
+    });
+
+    it('accepts a draw through accept_draw', async () => {
+      const fake = fakeSupabase({ tables });
+      const repos = createSupabaseRepositories(() => fake.client);
+      const draw = { mode: 'random', teamA: ['a', 'b'], teamB: ['c', 'd'], extras: null };
+      expect(await repos.draws.create(draw as unknown as NewDraw, 'k-2')).toEqual({
+        id: 'new-id',
+        number: 99,
+      });
+      expect(fake.calls.rpc[0]).toMatchObject({ fn: 'accept_draw', args: { key: 'k-2' } });
+    });
   });
 });

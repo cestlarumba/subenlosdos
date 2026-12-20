@@ -1,24 +1,37 @@
 import { useMemo, useReducer, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { QUERY } from '@/config/routes';
+import { matchHref, QUERY, ROUTES } from '@/config/routes';
 import { MATCH_FORMATS } from '@/config/rules';
 import { copy } from '@/copy/es';
 import { formatShortDate } from '@/copy/format';
-import { combineResources, useClauses, useDraws, useMatches, usePlaces, usePlayers } from '@/data';
+import {
+  combineResources,
+  useClauses,
+  useDraws,
+  useMatches,
+  usePlaces,
+  usePlayers,
+  newSaveKey,
+  useRepositories,
+  type Saved,
+} from '@/data';
 import { pendingDraws } from '@/domain/draw';
 import { labelsById } from '@/domain/labels';
-import type { Clause, Draw, Match, Place, Player, PlayerId, Team } from '@/domain/types';
-import { Button } from '@/ui/Button';
+import type { Clause, Draw, Match, MatchId, Place, Player, PlayerId, Team } from '@/domain/types';
+import { Button, ButtonLink } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
 import { LineupPicker } from '@/features/lineup/LineupPicker';
 import { Loading } from '@/ui/Loading';
 import { PageHeader } from '@/ui/PageHeader';
+import { SealedNotice } from '@/ui/SealedNotice';
 import {
   draftReducer,
   initialDraft,
   missingFields,
   pairingOf,
+  toNewMatch,
   verdictFor,
+  type DraftAction,
   type MatchDraft,
 } from './draft';
 import { ScoreCard } from './ScoreCard';
@@ -35,14 +48,44 @@ interface FormData {
 const nextMatchNumber = (matches: readonly Match[]) =>
   Math.max(0, ...matches.map((m) => m.number)) + 1;
 
+type SaveState =
+  | { readonly status: 'editing' | 'saving' | 'failed' }
+  | { readonly status: 'saved'; readonly saved: Saved<MatchId> };
+
+function MatchSaved({ saved }: { saved: Saved<MatchId> }) {
+  return (
+    <SealedNotice title={copy.matchEntry.saved(saved.number)} note={copy.matchEntry.savedNote}>
+      <ButtonLink to={matchHref(saved.id)} large>
+        {copy.matchEntry.viewSaved}
+      </ButtonLink>
+      <ButtonLink to={ROUTES.home} variant="secondary">
+        {copy.nav.home}
+      </ButtonLink>
+    </SealedNotice>
+  );
+}
+
 function MatchForm({ players, matches, places, clauses, draws }: FormData) {
+  const repositories = useRepositories();
+  const [save, setSave] = useState<SaveState>({ status: 'editing' });
+  // One key per draft: a retry after a lost reply can't save the acta twice. If the admin
+  // edits after a failure, it's a different acta: new key, so the edit isn't swallowed.
+  const [saveKey, setSaveKey] = useState(newSaveKey);
   const [params] = useSearchParams();
   const pending = useMemo(() => pendingDraws(draws, matches), [draws, matches]);
-  const [draft, dispatch] = useReducer(draftReducer, undefined, (): MatchDraft => {
+  const [draft, dispatchDraft] = useReducer(draftReducer, undefined, (): MatchDraft => {
     const start = initialDraft(new Date());
     const draw = pending.find((d) => d.id === params.get(QUERY.draw));
     return draw ? draftReducer(start, { type: 'useDraw', draw }) : start;
   });
+  // Any edit clears a failed save's message, so the form says again what is missing.
+  const dispatch = (action: DraftAction) => {
+    if (save.status === 'failed') {
+      setSave({ status: 'editing' });
+      setSaveKey(newSaveKey());
+    }
+    dispatchDraft(action);
+  };
   const [number] = useState(() => nextMatchNumber(matches));
 
   const names = useMemo(() => labelsById(players), [players]);
@@ -53,11 +96,27 @@ function MatchForm({ players, matches, places, clauses, draws }: FormData) {
   const teamName = (team: Team | undefined) =>
     team ? copy.teams.pair(name(team[0]), name(team[1])) : copy.matchEntry.pendingTeam;
 
+  const newMatch = missing.length === 0 ? toNewMatch(draft) : null;
+  const saving = save.status === 'saving';
+
+  const submit = async () => {
+    if (!newMatch || saving) return;
+    setSave({ status: 'saving' });
+    try {
+      setSave({ status: 'saved', saved: await repositories.matches.create(newMatch, saveKey) });
+    } catch {
+      setSave({ status: 'failed' });
+    }
+  };
+
+  if (save.status === 'saved') return <MatchSaved saved={save.saved} />;
+
   return (
     <form
       className={styles.form}
       onSubmit={(e) => {
         e.preventDefault();
+        void submit();
       }}
     >
       <PageHeader
@@ -201,14 +260,25 @@ function MatchForm({ players, matches, places, clauses, draws }: FormData) {
       </label>
 
       <div className={styles.actions}>
-        <Button type="submit" className={styles.save} disabled aria-describedby="save-status">
-          {copy.matchEntry.save}
+        <Button
+          type="submit"
+          className={styles.save}
+          disabled={!newMatch || saving}
+          aria-describedby="save-status"
+        >
+          {saving ? copy.matchEntry.saving : copy.matchEntry.save}
         </Button>
-        <p id="save-status" className={styles.hint}>
-          {missing.length > 0
-            ? copy.matchEntry.missingList(missing.map((m) => copy.matchEntry.missing[m]))
-            : copy.matchEntry.saveSoon}
-        </p>
+        {save.status === 'failed' ? (
+          <p id="save-status" className={styles.error} role="alert">
+            {copy.matchEntry.saveError}
+          </p>
+        ) : (
+          <p id="save-status" className={styles.hint}>
+            {missing.length > 0
+              ? copy.matchEntry.missingList(missing.map((m) => copy.matchEntry.missing[m]))
+              : copy.matchEntry.ready}
+          </p>
+        )}
       </div>
     </form>
   );

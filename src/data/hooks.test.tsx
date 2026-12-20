@@ -12,7 +12,7 @@ function MatchCount() {
 }
 
 function repos(list: Repositories['matches']['list']): Repositories {
-  return { ...stubRepositories(), matches: { list, get: () => Promise.resolve(null) } };
+  return { ...stubRepositories(), matches: { ...stubRepositories().matches, list } };
 }
 
 describe('useMatches', () => {

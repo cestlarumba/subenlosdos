@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QUERY, ROUTES } from '@/config/routes';
+import { matchHref, QUERY, ROUTES } from '@/config/routes';
 import { copy } from '@/copy/es';
 import { createLocalRepositories } from '@/data/local/localRepositories';
 import { renderRoute } from '@/test/renderRoute';
@@ -85,5 +85,100 @@ describe('Levantar acta', () => {
     expect(screen.getByRole('button', { name: copy.matchEntry.save })).toHaveAccessibleDescription(
       'Faltan las parejas y un resultado válido.',
     );
+  });
+
+  it('saves the acta from a pending draw and seals it', async () => {
+    const repositories = createLocalRepositories();
+    renderRoute(`${ROUTES.newMatch}?${QUERY.draw}=d-0003`, { repositories });
+    const place = await screen.findByRole('combobox', { name: copy.matchEntry.place });
+    await userEvent.selectOptions(place, 'Club Norte');
+    await score(0, 'A', 6);
+    await score(0, 'B', 2);
+    await score(1, 'A', 6);
+    await score(1, 'B', 3);
+    await userEvent.type(
+      screen.getByRole('textbox', { name: copy.matchEntry.note }),
+      ' Sin historia ',
+    );
+    await userEvent.click(screen.getByRole('button', { name: copy.matchEntry.save }));
+
+    expect(await screen.findByRole('heading', { name: copy.matchEntry.saved(7) })).toBeVisible();
+    const saved = (await repositories.matches.list()).at(-1);
+    expect(saved).toMatchObject({
+      number: 7,
+      drawId: 'd-0003',
+      placeId: 'pl-club-norte',
+      clauseId: 'c-loser-pays',
+      note: 'Sin historia',
+      sets: [
+        { gamesA: 6, gamesB: 2, tiebreak: null },
+        { gamesA: 6, gamesB: 3, tiebreak: null },
+      ],
+    });
+    expect(screen.getByRole('link', { name: copy.matchEntry.viewSaved })).toHaveAttribute(
+      'href',
+      matchHref(saved?.id ?? ''),
+    );
+  });
+
+  it('says so when saving fails, keeping what was entered', async () => {
+    const repositories = createLocalRepositories();
+    const failing = {
+      ...repositories,
+      matches: { ...repositories.matches, create: () => Promise.reject(new Error('offline')) },
+    };
+    renderRoute(`${ROUTES.newMatch}?${QUERY.draw}=d-0003`, { repositories: failing });
+    await userEvent.selectOptions(
+      await screen.findByRole('combobox', { name: copy.matchEntry.place }),
+      'Club Norte',
+    );
+    await score(0, 'A', 6);
+    await score(1, 'A', 6);
+    await userEvent.click(screen.getByRole('button', { name: copy.matchEntry.save }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(copy.matchEntry.saveError);
+    expect(screen.getByRole('status', { name: copy.matchEntry.resultLabel })).toHaveTextContent(
+      'Ganan',
+    );
+
+    // Editing clears the stale error and the form says again what's missing.
+    // (It also takes a new save key: see the next test.)
+    await score(0, 'B', 6);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('button', { name: copy.matchEntry.save })).toHaveAccessibleDescription(
+      copy.matchEntry.missingList([copy.matchEntry.missing.score]),
+    );
+  });
+
+  it('an edit after a failed save is saved as itself (new key), not swallowed by a retry', async () => {
+    const repositories = createLocalRepositories();
+    const keys: string[] = [];
+    const flaky = {
+      ...repositories,
+      matches: {
+        ...repositories.matches,
+        create: (...args: Parameters<typeof repositories.matches.create>) => {
+          keys.push(args[1]);
+          return keys.length === 1
+            ? Promise.reject(new Error('offline'))
+            : repositories.matches.create(...args);
+        },
+      },
+    };
+    renderRoute(`${ROUTES.newMatch}?${QUERY.draw}=d-0003`, { repositories: flaky });
+    await userEvent.selectOptions(
+      await screen.findByRole('combobox', { name: copy.matchEntry.place }),
+      'Club Norte',
+    );
+    await score(0, 'A', 6);
+    await score(1, 'A', 6);
+    await userEvent.click(screen.getByRole('button', { name: copy.matchEntry.save }));
+    await screen.findByRole('alert');
+    await score(1, 'B', 2);
+    await userEvent.click(screen.getByRole('button', { name: copy.matchEntry.save }));
+
+    expect(await screen.findByRole('heading', { name: copy.matchEntry.saved(7) })).toBeVisible();
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).not.toBe(keys[1]);
+    expect((await repositories.matches.list()).at(-1)?.sets[1]).toMatchObject({ gamesB: 2 });
   });
 });

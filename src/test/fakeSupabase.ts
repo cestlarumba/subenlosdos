@@ -10,10 +10,21 @@ interface FakeOptions {
   readonly failing?: string;
   /** The signed-in user (auth). */
   readonly userId?: string | null;
+  /** What `rpc` resolves to (default: a saved `{ id, number }`). */
+  readonly rpcResult?: { data: unknown; error: { message: string } | null };
 }
 
-export function fakeSupabase({ tables = {}, failing, userId = null }: FakeOptions = {}) {
-  const calls = { select: 0 };
+export function fakeSupabase({
+  tables = {},
+  failing,
+  userId = null,
+  rpcResult = { data: { id: 'new-id', number: 99 }, error: null },
+}: FakeOptions = {}) {
+  const calls = { select: 0, rpc: [] as { fn: string; args: unknown }[] };
+  const rpc = (fn: string, args: unknown) => {
+    calls.rpc.push({ fn, args });
+    return Promise.resolve(rpcResult);
+  };
   let signedIn = userId;
 
   const query = (table: string) => {
@@ -83,5 +94,5 @@ export function fakeSupabase({ tables = {}, failing, userId = null }: FakeOption
     for (const listener of [...listeners]) listener(event);
   };
 
-  return { client: { from: query, auth } as unknown as ClubClient, calls, emit, listeners };
+  return { client: { from: query, auth, rpc } as unknown as ClubClient, calls, emit, listeners };
 }

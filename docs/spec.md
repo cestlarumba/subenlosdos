@@ -27,7 +27,7 @@ What the app does and the rules it follows. Look and feel: [`design.md`](design.
 - `playedAt` is local wall-clock time (`YYYY-MM-DDTHH:mm`, no time zone): everyone plays in one place, so nothing shifts across zones.
 - A draw is **pending** while no match points to it (derived, not stored). A match without a draw is a manual add.
 - **Places and clauses are data**, managed by the admin: JSON files now, database tables later, an admin screen in the app after that. They are never deleted, only made inactive, so old matches keep showing them.
-- **Local phase (now):** data is read from JSON files in `data/` through a repository layer; the app cannot write yet. The local-database step (owner, later) adds writes. Supabase replaces the adapter later; screens don't change.
+- **Data sources:** a repository layer with two adapters. JSON files in `data/` (default and tests; saves stay in memory for the session) and Supabase (the local Docker database now, the cloud later). Screens don't know which one is active.
 
 ## 3. Scoring rules
 
@@ -71,7 +71,7 @@ All values below live in the rules config.
 - «Volver a sortear» re-rolls. Re-rolls are **not saved**.
 - «Aceptar sorteo» (admin) **saves the draw** with the next decree number. Its result can be recorded later: «Levantar acta con este sorteo» opens Levantar acta prefilled, now or from the pending draw.
 - A pending draw shows on Inicio («Sorteo pendiente») until its acta is recorded; the admin can delete it.
-- Local phase: rolling works; «Aceptar sorteo» is **disabled** until the local DB step (saving is a write).
+- After accepting: the seal and «Decreto nº N aceptado», with «Levantar acta con este sorteo».
 - Randomness is injectable so tests are deterministic.
 
 ### Levantar acta (record a match, admin)
@@ -81,7 +81,7 @@ All values below live in the rules config.
 - Live verdict: «Falta decidir», «Algún set no cuadra», «1–1: toca tercer set», «Ganan X & Y 2–0».
 - Save only when valid → confirmation with the seal: «Acta nº N levantada».
 - Edit and delete existing matches (admin).
-- Local phase: form works and validates, **save is disabled** until the local DB step.
+- Saving is validated with the same rules as reading; the database assigns the number and records who saved it.
 
 ### Actas (history)
 

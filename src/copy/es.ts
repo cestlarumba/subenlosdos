@@ -123,7 +123,10 @@ export const copy = {
     },
     reroll: 'Volver a sortear',
     accept: 'Aceptar sorteo',
-    acceptSoon: 'Guardar sorteos llegará con el archivo del club.',
+    accepting: 'Sellando decreto…',
+    acceptError: 'No se pudo guardar el sorteo. Inténtalo otra vez.',
+    accepted: (n: number) => `Decreto nº ${String(n)} aceptado`,
+    acceptedNote: 'Queda pendiente hasta que se levante su acta.',
   },
   lineup: {
     prompt: 'Elige socio',
@@ -179,7 +182,13 @@ export const copy = {
       const list = items.length > 1 ? `${items.slice(0, -1).join(', ')} y ${last}` : last;
       return `${items.length > 1 ? 'Faltan' : 'Falta'} ${list}.`;
     },
-    saveSoon: 'Guardar actas llegará con el archivo del club.',
+    saving: 'Levantando acta…',
+    saveError: 'No se pudo guardar el acta. Inténtalo otra vez.',
+    ready: 'Todo en orden. Firma y sella.',
+    saved: (n: number) => `Acta nº ${String(n)} levantada`,
+    savedNote: 'Queda en el libro de actas. Que conste.',
+    viewSaved: 'Ver el acta',
+    another: 'Levantar otra',
   },
   matches: {
     filterLabel: 'Filtrar por jugador',

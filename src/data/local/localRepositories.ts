@@ -1,6 +1,6 @@
 /**
  * Local adapter: reads the seed JSON in /data (docs/decisions.md "Local-first").
- * Read-only for now; writes arrive with the local database step.
+ * Saves stay in memory for the session; the database adapter is the one that persists.
  */
 import clausesFile from '@data/clauses.json';
 import drawsFile from '@data/draws.json';
@@ -8,7 +8,15 @@ import matchesFile from '@data/matches.json';
 import placesFile from '@data/places.json';
 import playersFile from '@data/players.json';
 import { clubRepositories } from '../clubRepositories';
-import { parseClub, type Club, type RawClub } from '../parse';
+import {
+  parseClub,
+  parseNewDraw,
+  parseNewMatch,
+  validationMeta,
+  type Club,
+  type RawClub,
+  type SaveMeta,
+} from '../parse';
 import type { Repositories } from '../repositories';
 
 export type LocalSeed = RawClub;
@@ -21,14 +29,43 @@ const defaultSeed: LocalSeed = {
   matches: matchesFile.matches,
 };
 
+/**
+ * Writes stay in memory for the session (JSON mode has no storage). The author is the first
+ * admin, matching the fake login.
+ */
 export function createLocalRepositories(seed: LocalSeed = defaultSeed): Repositories {
   // Parse once, on first use. A bad seed rejects every call (→ the screen's error state)
   // instead of throwing during render and blanking the app.
-  let parsed: Promise<Club> | undefined;
-  return clubRepositories(() => {
-    parsed ??= new Promise((resolve) => {
+  let club: Promise<Club> | undefined;
+  const load = () => {
+    club ??= new Promise((resolve) => {
       resolve(parseClub(seed));
     });
-    return parsed;
+    return club;
+  };
+
+  // Like the database: the key is the record's id, so a retry finds the saved one.
+  const metaFor = (current: Club, kind: 'match' | 'draw', key: string): SaveMeta => {
+    const author = current.players.find((p) => p.role === 'admin') ?? current.players[0];
+    return { ...validationMeta(current, kind), id: key, createdBy: author?.id ?? '' };
+  };
+
+  return clubRepositories(load, {
+    createMatch: async (input, key) => {
+      const current = await load();
+      const already = current.matches.find((m) => m.id === key);
+      if (already) return { id: already.id, number: already.number };
+      const saved = parseNewMatch(current, input, metaFor(current, 'match', key));
+      club = Promise.resolve({ ...current, matches: [...current.matches, saved] });
+      return { id: saved.id, number: saved.number };
+    },
+    createDraw: async (input, key) => {
+      const current = await load();
+      const already = current.draws.find((d) => d.id === key);
+      if (already) return { id: already.id, number: already.number };
+      const saved = parseNewDraw(current, input, metaFor(current, 'draw', key));
+      club = Promise.resolve({ ...current, draws: [...current.draws, saved] });
+      return { id: saved.id, number: saved.number };
+    },
   });
 }

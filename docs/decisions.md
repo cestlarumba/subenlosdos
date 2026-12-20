@@ -235,3 +235,13 @@ Owner feedback on «A dedo»: sides couldn't be chosen, a mis-tap moved players 
 - **Role from the `players` row** of the signed-in user; the database enforces it anyway (RLS).
 - **Local logins as buttons** («Entrar como Miguel…») only when `VITE_DEV_LOGIN_PASSWORD` is set: never in the cloud, where the login screen only offers Google.
 - Rejected: one query per repository call (several identical round trips per screen); caching between screens (stale data on a shared phone).
+
+## 2026-12-20 — Saving actas and draws (#39, part 2)
+
+- **One database function per save** (`record_match`, `accept_draw`): an acta and its sets land together or not at all, and the next number is taken under a lock, so two saves can't share a number. They run as the caller (`security invoker`), so RLS still decides (admin only), and the database fills in `created_by` from the login, not the client.
+- **Validated before sending**, with the same parsers as reading (`parseNewMatch` / `parseNewDraw`: finished valid score, known references, the draw's own pairs, one acta per draw). The database repeats the structural checks.
+- **JSON mode saves in memory** for the session, so screens and tests exercise the real save flow without a database.
+- **Confirmation** is a shared `SealedNotice`: the seal, «Acta nº N levantada» / «Decreto nº N aceptado», and where to go next («Ver el acta», «Levantar acta con este sorteo», Inicio).
+- **Retries are safe:** each draft or decree carries a random key (`newSaveKey`, built from `getRandomValues` because `randomUUID` needs HTTPS and the phone opens the app over plain http on the LAN). The key becomes the record's id; a second save with it returns the record already saved. A re-rolled decree is a new key.
+- **Every acta has 2 or 3 sets**, checked by a deferred constraint trigger at commit, so even a direct insert can't leave an acta the app can't read.
+- Rejected: two client calls (match, then sets: a failure in between leaves a match without sets); numbering in the client (two phones saving at once would collide).
