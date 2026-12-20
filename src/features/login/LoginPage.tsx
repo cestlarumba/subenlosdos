@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { Navigate, useLocation } from 'react-router';
 import { useAuth } from '@/auth';
 import { buildInfo } from '@/config/build';
 import { ROUTES } from '@/config/routes';
@@ -11,7 +11,7 @@ import styles from './LoginPage.module.css';
 function returnPath(state: unknown): string {
   if (typeof state === 'object' && state !== null && 'from' in state) {
     const { from } = state;
-    if (typeof from === 'string' && from !== ROUTES.login) return from;
+    if (typeof from === 'string' && !from.startsWith(ROUTES.login)) return from;
   }
   return ROUTES.home;
 }
@@ -19,7 +19,6 @@ function returnPath(state: unknown): string {
 export function LoginPage() {
   const { state, signIn } = useAuth();
   const location = useLocation();
-  const navigate = useNavigate();
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const target = returnPath(location.state);
@@ -30,11 +29,10 @@ export function LoginPage() {
     setPending(true);
     setFailed(false);
     try {
+      // On success the auth state flips to signed-in and the <Navigate> above redirects.
       await signIn();
-      void navigate(target, { replace: true });
     } catch {
       setFailed(true);
-    } finally {
       setPending(false);
     }
   };

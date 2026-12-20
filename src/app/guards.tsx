@@ -17,7 +17,8 @@ export function RequireAuth() {
     );
   }
   if (state.status === 'signed-out') {
-    return <Navigate to={ROUTES.login} replace state={{ from: location.pathname }} />;
+    const from = location.pathname + location.search + location.hash;
+    return <Navigate to={ROUTES.login} replace state={{ from }} />;
   }
   return <Outlet />;
 }

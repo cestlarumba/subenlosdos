@@ -1,11 +1,11 @@
-import { useState } from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
 import { appRoutes } from './routes';
 
+// One router for the app's lifetime, outside React (StrictMode would otherwise build two).
+const router = createBrowserRouter(appRoutes);
+
 export function App() {
-  // Created once per app mount; routes are static.
-  const [router] = useState(() => createBrowserRouter(appRoutes));
   return (
     <>
       <RouterProvider router={router} />

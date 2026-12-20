@@ -19,7 +19,7 @@ interface TabBarProps {
 /** Bottom navigation. NavLink sets aria-current="page" on the active tab. */
 export function TabBar({ items, label }: TabBarProps) {
   return (
-    <nav className={styles.bar} aria-label={label}>
+    <nav className={styles.bar} aria-label={label} data-tab-bar>
       <ul className={styles.list} style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
         {items.map(({ to, label: itemLabel, icon: Icon, end }) => (
           <li key={to}>
